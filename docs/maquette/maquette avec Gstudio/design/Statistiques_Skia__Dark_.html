@@ -1,0 +1,435 @@
+<!DOCTYPE html><html lang="fr" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statistiques Skia — Dark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b31a7f19959e0335===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#172357',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2E3A6E',
+        'light-on-primary-container': '#9AA5E1',
+        'light-secondary': '#7C5800',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDEA7',
+        'light-on-secondary-container': '#412D00',
+        'light-tertiary': '#2F1F4A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#ECDCFF',
+        'light-on-tertiary-container': '#22123D',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-surface': '#FBF8FE',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F2F8',
+        'light-surface-container': '#EFEDF2',
+        'light-surface-container-high': '#EAE7EC',
+        'light-surface-container-highest': '#E4E1E7',
+        'light-on-surface': '#1B1B1F',
+        'light-surface-variant': '#E2E1ED',
+        'light-on-surface-variant': '#45464F',
+        'light-outline': '#767680',
+        'light-outline-variant': '#C6C5D1',
+        'dark-primary': '#B8C3FF',
+        'dark-on-primary': '#202C60',
+        'dark-primary-container': '#2E3A6E',
+        'dark-on-primary-container': '#9AA5E1',
+        'dark-secondary': '#F1BF5F',
+        'dark-on-secondary': '#412D00',
+        'dark-secondary-container': '#855F00',
+        'dark-on-secondary-container': '#FFE0AD',
+        'dark-tertiary': '#D2BDF3',
+        'dark-on-tertiary': '#382854',
+        'dark-tertiary-container': '#463562',
+        'dark-on-tertiary-container': '#ECDCFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-surface': '#131317',
+        'dark-surface-container-lowest': '#0D0E11',
+        'dark-surface-container-low': '#1B1B1F',
+        'dark-surface-container': '#1F1F23',
+        'dark-surface-container-high': '#292A2E',
+        'dark-surface-container-highest': '#343438',
+        'dark-on-surface': '#E4E1E7',
+        'dark-surface-variant': '#45464F',
+        'dark-on-surface-variant': '#C6C5D1',
+        'dark-outline': '#90909A',
+        'dark-outline-variant': '#45464F',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .skia-btn-glass {
+      background: linear-gradient(180deg, rgba(41,42,52,0.82) 0%, rgba(27,27,34,0.75) 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 14px -2px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased pb-24">
+  <div class="relative min-h-screen flex flex-col justify-between max-w-md mx-auto overflow-hidden bg-gradient-to-b from-[#090B14] via-[#111424] to-[#161722]">
+    <canvas id="sky-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 max-w-md mx-auto" aria-hidden="true"></canvas>
+
+    <div class="relative z-10 flex-1 flex flex-col gap-gutter-lg px-page-margin pt-gutter-xl pb-24">
+      <!-- Header -->
+      <header class="flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-display text-display-lg-mobile text-dark-on-surface text-balance" data-design-text-token="display-lg-mobile">Statistiques</h1>
+          <p class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant" data-design-text-token="mono-sm">60 derniers jours · Rendu Skia</p>
+        </div>
+        <button type="button" class="skia-btn-glass inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-dark-primary border border-dark-outline-variant/60 backdrop-blur-md">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">60 j</span>
+        </button>
+      </header>
+
+      <!-- KPI Summary Strip -->
+      <section class="grid grid-cols-3 gap-gutter-sm" aria-label="Indicateurs clés">
+        <div class="flex flex-col gap-gutter-xs p-gutter-md rounded-md bg-[#1B1D2C]/58 backdrop-blur-md border border-white/15">
+          <span class="font-mono text-headline-md tabular-nums text-dark-primary">28</span>
+          <span class="font-body text-body-sm text-dark-on-surface-variant">Rêves</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs p-gutter-md rounded-md bg-[#1B1D2C]/58 backdrop-blur-md border border-white/15">
+          <span class="font-mono text-headline-md tabular-nums text-dark-secondary">3,8/5</span>
+          <span class="font-body text-body-sm text-dark-on-surface-variant">Clarté moy.</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs p-gutter-md rounded-md bg-[#1B1D2C]/58 backdrop-blur-md border border-white/15">
+          <span class="font-mono text-headline-md tabular-nums text-dark-on-surface">29 %</span>
+          <span class="font-body text-body-sm text-dark-on-surface-variant">Lucides</span>
+        </div>
+      </section>
+
+      <main class="flex flex-col gap-gutter-lg">
+        <!-- Chart 1: Skia Smooth Bezier Line Chart with Glow -->
+        <article class="flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-[#1B1D2C]/58 backdrop-blur-md border border-white/15">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h2 class="font-headline text-headline-md text-dark-on-surface">Lucidité sur 60 jours</h2>
+              <p class="font-body text-body-sm text-dark-on-surface-variant">Courbe lissée et halo d&#39;intensité</p>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-mono text-mono-sm tabular-nums">+0,9 pt</span>
+          </header>
+
+          <div class="w-full">
+            <svg viewBox="0 0 320 144" class="w-full h-auto overflow-visible" role="img" aria-label="Courbe Skia de lucidité sur 60 jours">
+              <defs>
+                <linearGradient id="skia-line-grad-dark" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#828EC7"></stop>
+                  <stop offset="65%" stop-color="#B8C3FF"></stop>
+                  <stop offset="100%" stop-color="#F1BF5F"></stop>
+                </linearGradient>
+                <linearGradient id="skia-area-grad-dark" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#B8C3FF" stop-opacity="0.32"></stop>
+                  <stop offset="100%" stop-color="#B8C3FF" stop-opacity="0.0"></stop>
+                </linearGradient>
+                <filter id="skia-glow-dark" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="3" result="blur"></feGaussianBlur>
+                  <feMerge>
+                    <feMergeNode in="blur"></feMergeNode>
+                    <feMergeNode in="SourceGraphic"></feMergeNode>
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <line x1="28" y1="16" x2="312" y2="16" stroke="#45464F" stroke-opacity="0.5" stroke-dasharray="3 3" stroke-width="1"></line>
+              <line x1="28" y1="44" x2="312" y2="44" stroke="#45464F" stroke-opacity="0.5" stroke-dasharray="3 3" stroke-width="1"></line>
+              <line x1="28" y1="72" x2="312" y2="72" stroke="#45464F" stroke-opacity="0.5" stroke-dasharray="3 3" stroke-width="1"></line>
+              <line x1="28" y1="100" x2="312" y2="100" stroke="#45464F" stroke-opacity="0.8" stroke-width="1"></line>
+
+              <text x="16" y="20" text-anchor="end" class="fill-dark-on-surface-variant font-mono text-[10px]">5</text>
+              <text x="16" y="48" text-anchor="end" class="fill-dark-on-surface-variant font-mono text-[10px]">4</text>
+              <text x="16" y="76" text-anchor="end" class="fill-dark-on-surface-variant font-mono text-[10px]">3</text>
+              <text x="16" y="104" text-anchor="end" class="fill-dark-on-surface-variant font-mono text-[10px]">2</text>
+
+              <path d="M 32 82 C 52 74, 58 72, 72 74 C 92 76, 98 82, 112 80 C 132 76, 138 64, 152 62 C 172 60, 178 60, 192 58 C 212 54, 218 44, 232 46 C 252 48, 258 52, 272 50 C 288 46, 298 40, 308 36 L 308 100 L 32 100 Z" fill="url(#skia-area-grad-dark)"></path>
+
+              <path d="M 32 82 C 52 74, 58 72, 72 74 C 92 76, 98 82, 112 80 C 132 76, 138 64, 152 62 C 172 60, 178 60, 192 58 C 212 54, 218 44, 232 46 C 252 48, 258 52, 272 50 C 288 46, 298 40, 308 36" fill="none" stroke="url(#skia-line-grad-dark)" stroke-width="3" stroke-linecap="round" filter="url(#skia-glow-dark)"></path>
+
+              <circle cx="32" cy="82" r="3.5" fill="#828EC7"></circle>
+              <circle cx="112" cy="80" r="3.5" fill="#B8C3FF"></circle>
+              <circle cx="192" cy="58" r="3.5" fill="#B8C3FF"></circle>
+              <circle cx="308" cy="36" r="7" fill="#F1BF5F" fill-opacity="0.28"></circle>
+              <circle cx="308" cy="36" r="4" fill="#F1BF5F"></circle>
+
+              <text x="32" y="122" text-anchor="start" class="fill-dark-on-surface-variant font-mono text-[10px]">12 oct.</text>
+              <text x="124" y="122" text-anchor="middle" class="fill-dark-on-surface-variant font-mono text-[10px]">2 nov.</text>
+              <text x="216" y="122" text-anchor="middle" class="fill-dark-on-surface-variant font-mono text-[10px]">22 nov.</text>
+              <text x="308" y="122" text-anchor="end" class="fill-dark-on-surface-variant font-mono text-[10px]">11 déc.</text>
+            </svg>
+          </div>
+        </article>
+
+        <!-- Chart 2: Types de rêves Donut with Dominant Type Picto in Center -->
+        <article class="flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-[#1B1D2C]/58 backdrop-blur-md border border-white/15">
+          <header>
+            <h2 class="font-headline text-headline-md text-dark-on-surface">Types de rêves</h2>
+            <p class="font-body text-body-sm text-dark-on-surface-variant">Type majoritaire : Ordinaire (46 %)</p>
+          </header>
+
+          <div class="grid grid-cols-2 items-center gap-gutter-lg">
+            <div class="relative flex items-center justify-center">
+              <svg viewBox="0 0 120 120" class="w-32 h-32 -rotate-90" role="img" aria-label="Camembert Skia des types de rêves">
+                <circle cx="60" cy="60" r="42" fill="none" stroke="#1F1F23" stroke-width="18"></circle>
+                <circle cx="60" cy="60" r="42" fill="none" stroke="#B8C3FF" stroke-width="18" stroke-dasharray="121.4 263.89" stroke-dashoffset="0" stroke-linecap="round"></circle>
+                <circle cx="60" cy="60" r="42" fill="none" stroke="#F1BF5F" stroke-width="18" stroke-dasharray="76.5 263.89" stroke-dashoffset="-121.4" stroke-linecap="round"></circle>
+                <circle cx="60" cy="60" r="42" fill="none" stroke="#D2BDF3" stroke-width="18" stroke-dasharray="36.9 263.89" stroke-dashoffset="-197.9" stroke-linecap="round"></circle>
+                <circle cx="60" cy="60" r="42" fill="none" stroke="#FFB4AB" stroke-width="18" stroke-dasharray="29.0 263.89" stroke-dashoffset="-234.8" stroke-linecap="round"></circle>
+              </svg>
+              <!-- Dominant Type Picto (Ordinaire) in Center -->
+              <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <svg viewBox="0 0 32 32" class="w-7 h-7 text-dark-primary" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19.5 6.5a8.5 8.5 0 1 0 6 14.5 7 7 0 0 1-6-14.5Z"></path>
+                  <path d="M9 24.5h12.5a3.5 3.5 0 0 0 .5-6.96A4.5 4.5 0 0 0 13.5 16a3.8 3.8 0 0 0-4.5 3.7A2.6 2.6 0 0 0 9 24.5Z" class="fill-dark-surface-container-low"></path>
+                </svg>
+                <span class="font-mono text-[11px] tabular-nums text-dark-primary font-medium">46 %</span>
+              </div>
+            </div>
+
+            <ul class="flex flex-col gap-gutter-sm">
+              <li class="flex items-center justify-between gap-gutter-sm">
+                <span class="flex items-center gap-gutter-xs font-body text-body-sm text-dark-on-surface font-bold">
+                  <span class="w-2.5 h-2.5 rounded-full bg-dark-primary"></span>
+                  Ordinaire
+                </span>
+                <span class="font-mono text-mono-sm tabular-nums text-dark-primary">46 %</span>
+              </li>
+              <li class="flex items-center justify-between gap-gutter-sm">
+                <span class="flex items-center gap-gutter-xs font-body text-body-sm text-dark-on-surface">
+                  <span class="w-2.5 h-2.5 rounded-full bg-dark-secondary"></span>
+                  Lucide
+                </span>
+                <span class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">29 %</span>
+              </li>
+              <li class="flex items-center justify-between gap-gutter-sm">
+                <span class="flex items-center gap-gutter-xs font-body text-body-sm text-dark-on-surface">
+                  <span class="w-2.5 h-2.5 rounded-full bg-dark-tertiary"></span>
+                  Récurrent
+                </span>
+                <span class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">14 %</span>
+              </li>
+              <li class="flex items-center justify-between gap-gutter-sm">
+                <span class="flex items-center gap-gutter-xs font-body text-body-sm text-dark-on-surface">
+                  <span class="w-2.5 h-2.5 rounded-full bg-dark-error"></span>
+                  Cauchemar
+                </span>
+                <span class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">11 %</span>
+              </li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Chart 3: Skia Gradient Column Chart -->
+        <article class="flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-[#1B1D2C]/58 backdrop-blur-md border border-white/15">
+          <header>
+            <h2 class="font-headline text-headline-md text-dark-on-surface">Thèmes récurrents</h2>
+            <p class="font-body text-body-sm text-dark-on-surface-variant">Colonnes dégradées des tags (60 jours)</p>
+          </header>
+
+          <div class="w-full">
+            <svg viewBox="0 0 320 140" class="w-full h-auto" role="img" aria-label="Graphique en colonnes Skia des tags les plus utilisés">
+              <defs>
+                <linearGradient id="bar-indigo-dark" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#B8C3FF"></stop>
+                  <stop offset="100%" stop-color="#4F5B91"></stop>
+                </linearGradient>
+                <linearGradient id="bar-gold-dark" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#F1BF5F"></stop>
+                  <stop offset="100%" stop-color="#855F00"></stop>
+                </linearGradient>
+              </defs>
+              <line x1="8" y1="108" x2="312" y2="108" stroke="#45464F" stroke-width="1"></line>
+
+              <text x="34" y="18" text-anchor="middle" class="fill-dark-on-surface font-mono text-[10px]">11</text>
+              <rect x="20" y="24" width="28" height="84" rx="8" fill="url(#bar-indigo-dark)"></rect>
+              <text x="34" y="126" text-anchor="middle" class="fill-dark-on-surface-variant font-label text-[11px]">vol</text>
+
+              <text x="86" y="40" text-anchor="middle" class="fill-dark-on-surface font-mono text-[10px]">8</text>
+              <rect x="72" y="46" width="28" height="62" rx="8" fill="url(#bar-indigo-dark)"></rect>
+              <text x="86" y="126" text-anchor="middle" class="fill-dark-on-surface-variant font-label text-[11px]">forêt</text>
+
+              <text x="138" y="48" text-anchor="middle" class="fill-dark-on-surface font-mono text-[10px]">7</text>
+              <rect x="124" y="54" width="28" height="54" rx="8" fill="url(#bar-gold-dark)"></rect>
+              <text x="138" y="126" text-anchor="middle" class="fill-dark-on-surface-variant font-label text-[11px]">océan</text>
+
+              <text x="190" y="56" text-anchor="middle" class="fill-dark-on-surface font-mono text-[10px]">6</text>
+              <rect x="176" y="62" width="28" height="46" rx="8" fill="#D2BDF3"></rect>
+              <text x="190" y="126" text-anchor="middle" class="fill-dark-on-surface-variant font-label text-[11px]">lycée</text>
+
+              <text x="242" y="64" text-anchor="middle" class="fill-dark-on-surface font-mono text-[10px]">5</text>
+              <rect x="228" y="70" width="28" height="38" rx="8" fill="#D2BDF3"></rect>
+              <text x="242" y="126" text-anchor="middle" class="fill-dark-on-surface-variant font-label text-[11px]">train</text>
+
+              <text x="294" y="72" text-anchor="middle" class="fill-dark-on-surface font-mono text-[10px]">4</text>
+              <rect x="280" y="78" width="28" height="30" rx="8" fill="#90909A"></rect>
+              <text x="294" y="126" text-anchor="middle" class="fill-dark-on-surface-variant font-label text-[11px]">phare</text>
+            </svg>
+          </div>
+        </article>
+      </main>
+    </div>
+
+    <!-- Bottom Tab Navigation -->
+    <nav aria-label="Navigation principale" class="fixed bottom-0 left-0 right-0 z-20 max-w-md mx-auto bg-dark-surface-container-low/80 backdrop-blur-md border-t border-white/15 px-page-margin py-gutter-sm">
+      <div class="grid grid-cols-3 items-center gap-gutter-xs">
+        <a href="../journal-skia-dark/JournalSkiaDark.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs rounded-md text-dark-on-surface-variant">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">book_2</span>
+          <span class="font-label text-label-sm">Journal</span>
+        </a>
+        <a href="../nouveau-reve-dark/NouveauReveDark.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs rounded-md text-dark-on-surface-variant">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add_circle</span>
+          <span class="font-label text-label-sm">Nouveau rêve</span>
+        </a>
+        <a href="#" aria-current="page" class="flex flex-col items-center gap-gutter-xs py-gutter-xs rounded-md text-dark-primary">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bar_chart</span>
+          <span class="font-label text-label-sm">Statistiques</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('sky-canvas');
+      const ctx = canvas.getContext('2d');
+      let w = 390, h = 884;
+      w = canvas.width = canvas.offsetWidth || 390;
+      h = canvas.height = canvas.offsetHeight || 884;
+      const stars = Array.from({ length: 68 }, (_, i) => ({
+        x: (i * 67) % 390,
+        y: (i * 37) % 820,
+        r: (i % 5 === 0) ? 2.2 : (i % 2 === 0 ? 1.4 : 0.9),
+        speed: 0.06 + (i % 5) * 0.03,
+        phase: i * 0.6,
+        gold: i % 5 === 0,
+        sparkle: i % 8 === 0
+      }));
+      const clouds = [
+        { x: 60, y: 95, s: 1.15, speed: 0.14, color: 'rgba(116,132,218,0.28)', glow: 'rgba(184,195,255,0.16)' },
+        { x: 260, y: 230, s: 1.05, speed: 0.09, color: 'rgba(154,122,214,0.24)', glow: 'rgba(210,189,243,0.14)' },
+        { x: 110, y: 410, s: 1.25, speed: 0.12, color: 'rgba(105,120,205,0.25)', glow: 'rgba(241,191,95,0.12)' },
+        { x: 280, y: 585, s: 1.0, speed: 0.10, color: 'rgba(130,115,205,0.22)', glow: 'rgba(184,195,255,0.14)' }
+      ];
+      function drawCloud(c) {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.scale(c.s, c.s);
+        ctx.fillStyle = c.glow;
+        ctx.beginPath();
+        ctx.ellipse(0, 8, 86, 28, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = c.color;
+        const puffs = [[-38, 4, 30, 20], [0, -8, 38, 26], [38, 4, 28, 19], [-16, 10, 34, 18], [18, 10, 32, 18]];
+        puffs.forEach(([px, py, rx, ry]) => {
+          ctx.beginPath();
+          ctx.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+      function drawSparkle(x, y, size, alpha, gold) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = gold ? `rgba(241,191,95,${alpha})` : `rgba(220,228,255,${alpha})`;
+        ctx.beginPath();
+        ctx.moveTo(0, -size * 2.5);
+        ctx.quadraticCurveTo(0, 0, size * 2.5, 0);
+        ctx.quadraticCurveTo(0, 0, 0, size * 2.5);
+        ctx.quadraticCurveTo(0, 0, -size * 2.5, 0);
+        ctx.quadraticCurveTo(0, 0, 0, -size * 2.5);
+        ctx.fill();
+        ctx.restore();
+      }
+      let t = 0;
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        clouds.forEach((c) => {
+          c.x = ((c.x + c.speed + 120) % (w + 240)) - 120;
+          drawCloud(c);
+        });
+        stars.forEach((s) => {
+          s.x = (s.x + s.speed) % w;
+          const alpha = 0.45 + 0.50 * Math.sin(t * 0.04 + s.phase);
+          if (s.sparkle) {
+            drawSparkle(s.x, s.y, s.r * 1.3, alpha, s.gold);
+          } else {
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = s.gold ? `rgba(241,191,95,${alpha})` : `rgba(226,232,255,${alpha})`;
+            ctx.fill();
+          }
+        });
+        t += 1;
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+  </script>
+
+
+</body></html>

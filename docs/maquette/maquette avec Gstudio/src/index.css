@@ -1,0 +1,221 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Light Theme Colors */
+  --color-light-primary: #172357;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #2E3A6E;
+  --color-light-on-primary-container: #9AA5E1;
+  --color-light-secondary: #7C5800;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #FFDEA7;
+  --color-light-on-secondary-container: #412D00;
+  --color-light-tertiary: #2F1F4A;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #ECDCFF;
+  --color-light-on-tertiary-container: #22123D;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #93000A;
+  --color-light-surface: #FBF8FE;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F5F2F8;
+  --color-light-surface-container: #EFEDF2;
+  --color-light-surface-container-high: #EAE7EC;
+  --color-light-surface-container-highest: #E4E1E7;
+  --color-light-on-surface: #1B1B1F;
+  --color-light-surface-variant: #E2E1ED;
+  --color-light-on-surface-variant: #45464F;
+  --color-light-outline: #767680;
+  --color-light-outline-variant: #C6C5D1;
+
+  /* Dark Theme Colors */
+  --color-dark-primary: #B8C3FF;
+  --color-dark-on-primary: #202C60;
+  --color-dark-primary-container: #2E3A6E;
+  --color-dark-on-primary-container: #9AA5E1;
+  --color-dark-secondary: #F1BF5F;
+  --color-dark-on-secondary: #412D00;
+  --color-dark-secondary-container: #855F00;
+  --color-dark-on-secondary-container: #FFE0AD;
+  --color-dark-tertiary: #D2BDF3;
+  --color-dark-on-tertiary: #382854;
+  --color-dark-tertiary-container: #463562;
+  --color-dark-on-tertiary-container: #ECDCFF;
+  --color-dark-error: #FFB4AB;
+  --color-dark-on-error: #690005;
+  --color-dark-error-container: #93000A;
+  --color-dark-on-error-container: #FFDAD6;
+  --color-dark-surface: #131317;
+  --color-dark-surface-container-lowest: #0D0E11;
+  --color-dark-surface-container-low: #1B1B1F;
+  --color-dark-surface-container: #1F1F23;
+  --color-dark-surface-container-high: #292A2E;
+  --color-dark-surface-container-highest: #343438;
+  --color-dark-on-surface: #E4E1E7;
+  --color-dark-surface-variant: #45464F;
+  --color-dark-on-surface-variant: #C6C5D1;
+  --color-dark-outline: #90909A;
+  --color-dark-outline-variant: #45464F;
+
+  /* Typography */
+  --font-display: "Newsreader", Georgia, serif;
+  --font-headline: "Newsreader", Georgia, serif;
+  --font-title: "Lato", system-ui, sans-serif;
+  --font-body: "Lato", system-ui, sans-serif;
+  --font-label: "Lato", system-ui, sans-serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    margin: 0;
+  }
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+/* Skia Glass & Primary Luminous Buttons */
+.skia-btn-primary {
+  background: linear-gradient(135deg, #2E3A6E 0%, #172357 100%);
+  color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 6px 18px -4px rgba(23, 35, 87, 0.38);
+}
+
+html.dark .skia-btn-primary {
+  background: linear-gradient(135deg, #CED6FF 0%, #9AA8F2 100%);
+  color: #202C60;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 6px 20px -4px rgba(184, 195, 255, 0.42);
+}
+
+.skia-btn-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(239, 237, 242, 0.78) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px -2px rgba(23, 35, 87, 0.12);
+}
+
+html.dark .skia-btn-glass {
+  background: linear-gradient(180deg, rgba(41, 42, 52, 0.82) 0%, rgba(27, 27, 34, 0.75) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 14px -2px rgba(0, 0, 0, 0.45);
+}
+
+.skia-pill-active {
+  background: linear-gradient(135deg, #4D60C8 0%, #2E3A6E 100%);
+  color: #FFFFFF;
+  border-color: #4D60C8;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 12px -2px rgba(77, 96, 200, 0.35);
+}
+
+html.dark .skia-pill-active {
+  background: linear-gradient(135deg, #CED6FF 0%, #9AA8F2 100%);
+  color: #172357;
+  border-color: #B8C3FF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 4px 14px -2px rgba(184, 195, 255, 0.35);
+}
+
+/* Dual-Thumb Range Slider */
+.dual-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+
+.dual-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  cursor: pointer;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(23, 35, 87, 0.32);
+  transition: transform 120ms ease-out;
+}
+
+.dual-range::-webkit-slider-thumb:active {
+  transform: scale(1.1);
+}
+
+html.dark .dual-range::-webkit-slider-thumb {
+  border-color: #151726;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+.dual-range-min::-webkit-slider-thumb {
+  background: #4D60C8;
+}
+
+.dual-range-max::-webkit-slider-thumb {
+  background: #E5A93B;
+}
+
+html.dark .dual-range-min::-webkit-slider-thumb {
+  background: #B8C3FF;
+}
+
+html.dark .dual-range-max::-webkit-slider-thumb {
+  background: #F1BF5F;
+}
+
+.dual-range::-moz-range-thumb {
+  pointer-events: auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  cursor: pointer;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(23, 35, 87, 0.32);
+}
+
+html.dark .dual-range::-moz-range-thumb {
+  border-color: #151726;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+.dual-range-min::-moz-range-thumb {
+  background: #4D60C8;
+}
+
+.dual-range-max::-moz-range-thumb {
+  background: #E5A93B;
+}
+
+html.dark .dual-range-min::-moz-range-thumb {
+  background: #B8C3FF;
+}
+
+html.dark .dual-range-max::-moz-range-thumb {
+  background: #F1BF5F;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
