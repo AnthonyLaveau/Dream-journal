@@ -4,7 +4,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
 import { DreamDetailModal } from "@/components/DreamDetailModal";
 import DreamFilters from "@/components/DreamFilters";
@@ -14,6 +14,7 @@ import { Panel, SkiaButton, skiaStyles } from "@/components/Skia";
 import {
   countDreams,
   deleteDream,
+  listTags,
   searchDreams,
   type DreamFilters as Filters,
 } from "@/data/dream-repository";
@@ -29,9 +30,9 @@ type SearchResult = {
 export default function JournalScreen() {
   const db = useSQLiteContext();
   const theme = useTheme();
-  const { query: requestedQuery } = useLocalSearchParams<{ query?: string }>();
+  const { tagId: requestedTag } = useLocalSearchParams<{ tagId?: string }>();
   const [filters, setFilters] = useState<Filters>({});
-  const [journalTotal, setJournalTotal] = useState<{ count: number; refreshVersion: number }>();
+  const [tags, setTags] = useState<{ items: Tag[]; total?: number; failedAt?: number }>({ items: [] });
   const [search, setSearch] = useState<SearchResult>();
   const [selectedDream, setSelectedDream] = useState<Dream>();
   const [refreshVersion, setRefreshVersion] = useState(0);
@@ -44,12 +45,8 @@ export default function JournalScreen() {
     setFilters({});
   }
 
-  function searchByTag(tag: Tag) {
-    const query = `#${tag.label}`;
-    setFilters((current) => ({
-      ...current,
-      query: current.query === query ? undefined : query,
-    }));
+  function filterByTag(tag: Tag) {
+    setFilters((current) => ({ ...current, tagId: current.tagId === tag.id ? undefined : tag.id }));
   }
 
   function editDream(dream: Dream) {
@@ -63,13 +60,13 @@ export default function JournalScreen() {
     refresh();
   }
 
-  // Le tag choisi dans les statistiques devient un mot-clé dans le Journal.
+  // Un tag choisi dans les statistiques ouvre le journal avec ce seul filtre.
   useFocusEffect(useCallback(() => {
-    if (requestedQuery) {
-      setFilters({ query: requestedQuery });
-      router.setParams({ query: undefined });
+    if (requestedTag) {
+      setFilters({ tagId: requestedTag });
+      router.setParams({ tagId: undefined });
     }
-  }, [requestedQuery]));
+  }, [requestedTag]));
 
   // Chaque nouveau critère invalide la recherche précédente, même si elle termine plus tard.
   useFocusEffect(
@@ -91,18 +88,24 @@ export default function JournalScreen() {
     }, [db, filters, refreshVersion]),
   );
 
-  // Le compteur total dépend du journal complet, indépendamment du résultat courant.
+  // La liste des tags dépend du journal complet, indépendamment du résultat courant.
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      countDreams(db).then(
-        (count) => {
-          if (active) setJournalTotal({ count, refreshVersion });
+      Promise.all([listTags(db), countDreams(db)]).then(
+        ([usedTags, total]) => {
+          if (!active) return;
+          setTags({ items: usedTags, total });
+          setFilters((current) =>
+            current.tagId && !usedTags.some((tag) => tag.id === current.tagId)
+              ? { ...current, tagId: undefined }
+              : current,
+          );
         },
         (error) => {
           if (!active) return;
           console.error(error);
-          setJournalTotal(undefined);
+          setTags((current) => ({ ...current, failedAt: refreshVersion }));
         },
       );
       return () => {
@@ -113,13 +116,13 @@ export default function JournalScreen() {
 
   const current = search?.filters === filters ? search : undefined;
   const refreshing = !!current && current.refreshVersion !== refreshVersion;
-  const totalCount = journalTotal?.refreshVersion === refreshVersion ? journalTotal.count : undefined;
   const hasFilters = !!(
     filters.query?.trim() ||
     filters.type ||
     filters.tone ||
     filters.types?.length ||
     filters.tones?.length ||
+    filters.tagId ||
     filters.minClarity !== undefined ||
     filters.maxClarity !== undefined
   );
@@ -150,20 +153,28 @@ export default function JournalScreen() {
     <Screen>
       <DreamList
         header={
-          <DreamFilters
-            value={filters}
-            resultCount={current?.dreams?.length}
-            totalCount={totalCount}
-            onChange={(changes) => setFilters((previous) => ({ ...previous, ...changes }))}
-            onReset={hasFilters ? resetFilters : undefined}
-          />
+          <View>
+            <DreamFilters
+              value={filters}
+              tags={tags.items}
+              resultCount={current?.dreams?.length}
+              totalCount={tags.total}
+              onChange={(changes) => setFilters((previous) => ({ ...previous, ...changes }))}
+              onReset={hasFilters ? resetFilters : undefined}
+            />
+            {tags.failedAt === refreshVersion && (
+              <Text style={[skiaStyles.body, { color: theme.error }]}>
+                Impossible de charger les tags. Rafraîchis le Journal pour réessayer.
+              </Text>
+            )}
+          </View>
         }
         dreams={current?.dreams ?? []}
-        query={filters.query}
+        activeTagId={filters.tagId}
         onReadDream={setSelectedDream}
         onPressDream={editDream}
         onDeleteDream={removeDream}
-        onTagPress={searchByTag}
+        onTagPress={filterByTag}
         refreshing={refreshing}
         onRefresh={refresh}
         emptyContent={emptyContent}
@@ -174,7 +185,7 @@ export default function JournalScreen() {
           onClose={() => setSelectedDream(undefined)}
           onEdit={() => editDream(selectedDream)}
           onDelete={() => removeDream(selectedDream)}
-          onTagPress={(tag) => { searchByTag(tag); setSelectedDream(undefined); }}
+          onTagPress={(tag) => { filterByTag(tag); setSelectedDream(undefined); }}
         />
       )}
     </Screen>

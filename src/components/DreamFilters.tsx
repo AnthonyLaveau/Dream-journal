@@ -23,10 +23,12 @@ import {
   TONES,
   TONE_LABELS,
   type DreamType,
+  type Tag,
 } from "@/types/dream";
 
 type Props = {
   value: Filters;
+  tags: Tag[];
   resultCount?: number;
   totalCount?: number;
   onChange: (changes: Partial<Filters>) => void;
@@ -121,6 +123,7 @@ function FilterGroup<T extends string>({
 
 export default function DreamFilters({
   value,
+  tags,
   resultCount,
   totalCount,
   onChange,
@@ -128,12 +131,15 @@ export default function DreamFilters({
 }: Props) {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
+  const [tagsOpen, setTagsOpen] = useState(false);
   const types = value.types ?? [];
   const tones = value.tones ?? [];
+  const activeTag = tags.find((tag) => tag.id === value.tagId);
   const min = value.minClarity ?? 1;
   const max = value.maxClarity ?? 5;
   const clarityActive = min !== 1 || max !== 5;
-  const filterCount = types.length + tones.length + Number(clarityActive);
+  const filterCount =
+    types.length + tones.length + Number(!!value.tagId) + Number(clarityActive);
   const resultLabel =
     resultCount === undefined
       ? undefined
@@ -152,6 +158,7 @@ export default function DreamFilters({
 
   function closeDrawer() {
     setOpen(false);
+    setTagsOpen(false);
   }
 
   return (
@@ -263,6 +270,12 @@ export default function DreamFilters({
               onRemove={() => changeTones(toggle(tones, tone))}
             />
           ))}
+          {activeTag && (
+            <Chip
+              label={`#${activeTag.label}`}
+              onRemove={() => onChange({ tagId: undefined })}
+            />
+          )}
           {clarityActive && (
             <Chip
               label={`Clarté ${min}–${max}/5`}
@@ -363,6 +376,78 @@ export default function DreamFilters({
                   })
                 }
               />
+
+              <View style={[styles.tags, { borderTopColor: separator }]}>
+                <View style={styles.between}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: tagsOpen }}
+                    accessibilityLabel="Filtrer par tag"
+                    onPress={() => setTagsOpen((previous) => !previous)}
+                    style={styles.tagToggle}
+                  >
+                    <Text
+                      style={[skiaStyles.label, { color: theme.textSecondary }]}
+                    >
+                      {activeTag ? "Tag actif : " : "Tag : "}
+                      <Text style={{ color: theme.text }}>
+                        {activeTag ? `#${activeTag.label}` : "Tous"}
+                      </Text>
+                    </Text>
+                    <MaterialCommunityIcons
+                      name={tagsOpen ? "chevron-up" : "chevron-down"}
+                      color={theme.textSecondary}
+                      size={18}
+                    />
+                  </Pressable>
+                  {activeTag && (
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => onChange({ tagId: undefined })}
+                      style={styles.textAction}
+                    >
+                      <Text
+                        style={[styles.smallAction, { color: theme.accent }]}
+                      >
+                        Retirer
+                      </Text>
+                    </Pressable>
+                  )}
+                </View>
+                {tagsOpen && (
+                  <View style={skiaStyles.wrap}>
+                    <Chip
+                      label="Tous"
+                      selected={!value.tagId}
+                      onPress={() => {
+                        onChange({ tagId: undefined });
+                        setTagsOpen(false);
+                      }}
+                    />
+                    {tags.map((tag) => (
+                      <Chip
+                        key={tag.id}
+                        label={`#${tag.label}`}
+                        selected={value.tagId === tag.id}
+                        onPress={() => {
+                          onChange({ tagId: tag.id });
+                          setTagsOpen(false);
+                        }}
+                      />
+                    ))}
+                    {tags.length === 0 && (
+                      <Text
+                        style={[
+                          skiaStyles.mono,
+                          { color: theme.textSecondary },
+                        ]}
+                      >
+                        Aucun tag utilisé.
+                      </Text>
+                    )}
+                  </View>
+                )}
+              </View>
             </ScrollView>
 
             <View style={[styles.footer, { borderTopColor: separator }]}>
@@ -468,6 +553,14 @@ const styles = StyleSheet.create({
   pillLabel: { fontFamily: Fonts.bold, fontSize: 12 },
   textAction: { paddingVertical: 6 },
   smallAction: { fontFamily: Fonts.bold, fontSize: 12 },
+  tags: { borderTopWidth: 1, paddingTop: 4, gap: 4 },
+  tagToggle: {
+    flexDirection: "row",
+    flexShrink: 1,
+    alignItems: "center",
+    gap: 6,
+    minHeight: 40,
+  },
   footer: {
     flexDirection: "row",
     flexWrap: "wrap",

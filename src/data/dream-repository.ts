@@ -25,6 +25,7 @@ export type DreamFilters = {
   tone?: Tone;
   types?: DreamType[];
   tones?: Tone[];
+  tagId?: string;
   minClarity?: number;
   maxClarity?: number;
 };
@@ -145,6 +146,11 @@ export async function searchDreams(
     where.push(`d.tone IN (${tones.map(() => "?").join(", ")})`);
     params.push(...tones);
   }
+  if (filters.tagId) {
+    // Filtrer via la liaison laisse le LEFT JOIN récupérer tous les tags à afficher.
+    where.push("d.id IN (SELECT dream_id FROM dream_tags WHERE tag_id = ?)");
+    params.push(filters.tagId);
+  }
   if (filters.minClarity !== undefined) {
     where.push("d.clarity >= ?");
     params.push(filters.minClarity);
@@ -161,6 +167,16 @@ export async function searchDreams(
 
   const rows = await db.getAllAsync<DreamRow>(sql, params);
   return rows.map(rowToDream);
+}
+
+/** Renvoie les tags associés à au moins un rêve, triés par libellé. */
+export async function listTags(db: SQLiteDatabase): Promise<Tag[]> {
+  const tags = await db.getAllAsync<Tag>(`
+    SELECT t.id, t.label
+    FROM tags t
+    WHERE EXISTS (SELECT 1 FROM dream_tags dt WHERE dt.tag_id = t.id)
+  `);
+  return tags.sort((a, b) => a.label.localeCompare(b.label, "fr"));
 }
 
 /** Compte les rêves du journal indépendamment des filtres actifs. */

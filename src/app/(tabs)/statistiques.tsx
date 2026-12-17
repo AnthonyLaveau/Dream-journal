@@ -153,8 +153,8 @@ function StatisticsContent({ stats }: { stats: DreamStatistics }) {
                   key={tag.id}
                   accessibilityRole="button"
                   accessibilityLabel={`#${tag.label}, ${tag.count} rêve${tag.count === 1 ? "" : "s"}`}
-                  accessibilityHint="Recherche ce tag dans le Journal"
-                  onPress={() => router.navigate({ pathname: "/journal", params: { query: `#${tag.label}` } })}
+                  accessibilityHint="Ouvre le Journal filtré par ce tag"
+                  onPress={() => router.navigate({ pathname: "/journal", params: { tagId: tag.id } })}
                   style={({ pressed }) => [styles.barRow, { opacity: pressed ? 0.62 : 1 }]}
                 >
                   <View style={styles.between}>

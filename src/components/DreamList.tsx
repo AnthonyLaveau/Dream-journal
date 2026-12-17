@@ -13,7 +13,7 @@ type Props = {
   dreams: Dream[];
   header: ReactElement;
   emptyContent: ReactElement;
-  query?: string;
+  activeTagId?: string;
   refreshing: boolean;
   onRefresh: () => void;
   onReadDream: (dream: Dream) => void;
@@ -23,7 +23,7 @@ type Props = {
 };
 
 export default function DreamList({
-  dreams, header, emptyContent, query, refreshing, onRefresh,
+  dreams, header, emptyContent, activeTagId, refreshing, onRefresh,
   onReadDream, onPressDream, onDeleteDream, onTagPress,
 }: Props) {
   const theme = useTheme();
@@ -61,12 +61,7 @@ export default function DreamList({
           <View style={styles.footer}>
             <View style={[skiaStyles.wrap, styles.tags]}>
               {item.tags.map((tag) => (
-                <Chip
-                  key={tag.id}
-                  label={`#${tag.label}`}
-                  selected={query === `#${tag.label}`}
-                  onPress={() => onTagPress(tag)}
-                />
+                <Chip key={tag.id} label={`#${tag.label}`} selected={activeTagId === tag.id} onPress={() => onTagPress(tag)} />
               ))}
             </View>
             <View style={styles.actions}>

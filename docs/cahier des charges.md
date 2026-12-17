@@ -26,7 +26,7 @@ L’interface reprend la direction visuelle **Skia** des maquettes. Les titres u
 | Formulaire | `DreamForm` sert à la création et à la modification, avec les valeurs du rêve préremplies en modification. | Vérifier l’enregistrement de chaque champ sur appareil réel. |
 | Journal | `DreamList` affiche un extrait du récit, la date, le type et les tags. Le Journal propose la recherche, les filtres, le rafraîchissement manuel et les actions de modification et de suppression. | Vérifier le rechargement de la liste et des tags après modification ou suppression. |
 | Stockage | Le layout racine initialise `journal.db` et appelle les migrations. La création et le Journal utilisent le repository SQLite. | Vérifier la persistance sur appareil réel. |
-| Repository | Le repository assure la création, la lecture, la modification, la suppression et la recherche des rêves. | Vérifier les opérations du Journal dans Expo Go. |
+| Repository | Le repository assure la création, la lecture, la modification, la suppression, la recherche et la liste des tags utilisés. | Vérifier les opérations du Journal dans Expo Go. |
 | Interface | Les écrans reprennent les maquettes Stitch et le prototype Google AI Studio. L’interface propose deux thèmes, un ciel animé et des sélecteurs de date adaptés au mobile et au web. | Vérifier les parcours dans les deux thèmes sur appareil réel. |
 | Statistiques | L’onglet affiche les indicateurs calculés à partir des rêves enregistrés dans SQLite. Les graphiques s’animent quand la période change. | Vérifier les transitions et les résultats des trois périodes sur appareil réel. |
 | Documentation | Le `README.md` est encore celui du modèle Expo. | Rédiger le rapport technique et y intégrer les captures du projet. |
@@ -75,10 +75,8 @@ Les éléments vides et les doublons sont écartés dans les listes de saisie. L
 - Rechercher dans le récit, les personnages et les tags, indépendamment de la casse et des accents. Tous les mots saisis doivent être présents dans l’ensemble de ces champs. Une recherche « lycee » doit trouver un rêve contenant « lycée ».
 - Ouvrir depuis le bouton **Filtres** un panneau latéral avec le **type**, la **tonalité** et la **clarté**. Les sélecteurs de type et de tonalité proposent une option qui affiche toutes les valeurs.
 - Dans le panneau, permettre de définir une clarté minimale et maximale sur une jauge à deux poignées et cinq crans. Les deux bornes sont inclusives et le minimum reste inférieur ou égal au maximum. La plage de 1 à 5 correspond à toutes les valeurs.
-- Rechercher les tags dans la barre de recherche. Appuyer sur un tag dans une carte, dans la fenêtre de lecture ou dans les statistiques renseigne cette barre.
+- Afficher le filtre de **tag** dans une ligne repliable du panneau. L’alimenter via `listTags` avec une option **Tous** et les tags associés à au moins un rêve, par ordre alphabétique, indépendamment des résultats affichés.
 - Combiner la recherche et tous les filtres actifs par un **ET logique**. Si aucun rêve ne correspond, afficher **0 résultat** et proposer **Réinitialiser la recherche**. Cette action efface le texte, réinitialise tous les filtres et recharge le Journal complet.
-
-La [consigne de l’enseignant](consigne.md) prévoit également un filtre dédié par tag dans les critères d’évaluation.
 
 ## 5. Exigences techniques et qualité
 
@@ -86,6 +84,7 @@ La [consigne de l’enseignant](consigne.md) prévoit également un filtre dédi
 - Ouvrir la base au démarrage via `SQLiteProvider`, appliquer les migrations selon `PRAGMA user_version` et récupérer la connexion avec `useSQLiteContext()` dans les écrans concernés.
 - Centraliser les requêtes applicatives dans `src/data/dream-repository.ts`. Paramétrer les valeurs des requêtes. Le module `src/data/database.ts` porte le schéma et ses migrations.
 - Regrouper la création et, séparément, la modification d’un rêve et de ses associations de tags dans une transaction. Mettre à jour le texte normalisé de recherche lors de ces opérations.
+- Filtrer par tag via son identifiant (`tagId`) dans la table de liaison, en conservant l’affichage de tous les tags des rêves retournés.
 - Utiliser des types explicites et commenter le rôle des fichiers, les fonctions du repository et les passages complexes. Les commandes `npx tsc --noEmit` et `npx expo lint` doivent réussir.
 - Assurer la lisibilité en modes clair et sombre. Donner des retours compréhensibles pendant les opérations et en cas d’erreur.
 - Vérifier chaque fonctionnalité obligatoire dans Expo Go sur un appareil réel. Toute dépendance ajoutée doit être compatible avec Expo Go et être installée via `npx expo install`.
@@ -114,9 +113,9 @@ Le projet utilise **React Native SVG** (`react-native-svg`) pour dessiner le cie
 | F02 | Ouvrir un rêve depuis le Journal. Changer sa date et son récit, ajouter un tag et en retirer un autre. | Tous les champs s’ouvrent préremplis. Au retour, le Journal et la recherche reflètent les nouvelles valeurs. |
 | F03 | Appuyer sur la corbeille depuis le Journal, annuler, puis recommencer et confirmer depuis l’écran de modification. | La fenêtre identifie le rêve. L’annulation le conserve. Après confirmation, le rêve et ses liaisons sont supprimés. |
 | F04 | Saisir tour à tour un terme propre au récit, à un personnage et à un tag. Tester « LYCEE » pour « lycée », puis une recherche de deux mots. | Chaque champ peut fournir un résultat. La casse et les accents sont ignorés et les deux mots doivent correspondre. |
-| F04 | Saisir un tag comme mot-clé, puis combiner type et tonalité et régler la jauge de 2 à 4. | Les critères se combinent à chaque changement. Les rêves de clarté 2 et 4 sont inclus s’ils correspondent aux autres critères. |
+| F04 | Ouvrir le panneau, combiner type et tonalité, puis régler la jauge de 2 à 4 en gardant un mot-clé et un tag actifs. | Les critères se combinent à chaque changement. Les rêves de clarté 2 et 4 sont inclus s’ils correspondent aux autres critères. |
 | F04 | Saisir une recherche sans correspondance, puis choisir **Réinitialiser la recherche**. | Le Journal affiche **0 résultat**. La réinitialisation vide la barre, remet les sélecteurs à leur valeur par défaut et rétablit la plage de 1 à 5. |
-| F04 | Appuyer sur un tag dans le Journal ou dans les statistiques. | La barre de recherche du Journal contient le tag et la liste affiche les rêves correspondants. |
+| F04 | Retirer d’un rêve un tag qui n’est utilisé par aucun autre rêve, puis rouvrir le sélecteur. | Le tag n’est plus proposé. Les tags encore utilisés restent disponibles. |
 | Qualité | Relire les écrans et le repository. Exécuter le lint et le contrôle TypeScript. Parcourir les fonctions obligatoires sur appareil réel en modes clair et sombre et vérifier la confirmation sur le web. | Le SQL est isolé dans la couche de données. Les commandes réussissent et les parcours restent utilisables. |
 
 ## 7. Livrables et modalités de rendu
