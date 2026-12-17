@@ -1,24 +1,66 @@
-/**
- * Couleurs de l'application en mode clair et en mode sombre (reprises du starter Expo).
- */
-
+// Palette et typographie des maquettes Skia pour les deux modes d’affichage.
 export const Colors = {
   light: {
-    text: "#000000",
-    background: "#ffffff",
-    backgroundElement: "#F0F0F3",
-    backgroundSelected: "#E0E1E6",
-    textSecondary: "#60646C",
-    error: "#C62828",
+    text: "#1B1D2C",
+    textSecondary: "#45495F",
+    background: "#D8D3F5",
+    sky: ["#BFCBF7", "#D8D3F5", "#F1E6F8"],
+    cloud: "#F8E9FC",
+    sparkle: "#FFFFFF",
+    surface: "#FFFFFFA3",
+    panel: "#F8F5FF",
+    input: "#FFFFFFB8",
+    border: "#FFFFFFD9",
+    line: "#594F831F",
+    backgroundElement: "#EDEBFA",
+    backgroundSelected: "#DCE2FF",
+    accent: "#3D4EB0",
+    primary: "#2E3A6E",
+    onPrimary: "#FFFFFF",
+    gold: "#88560C",
+    purple: "#6949A4",
+    error: "#A72F49",
+    overlay: "#171C3D63",
+    types: {
+      ordinaire: ["#E1E6FF", "#33459B", "#4D60C8"],
+      lucide: ["#FFE0AD", "#754700", "#E5A93B"],
+      recurrent: ["#ECDCFF", "#633D94", "#8C6FD1"],
+      cauchemar: ["#FFDAD6", "#9E2942", "#E26476"],
+    },
   },
   dark: {
-    text: "#ffffff",
-    background: "#000000",
-    backgroundElement: "#212225",
-    backgroundSelected: "#2E3135",
-    textSecondary: "#B0B4BA",
-    error: "#FF6B6B",
+    text: "#F1EDF8",
+    textSecondary: "#C6C5D8",
+    background: "#111424",
+    sky: ["#090B14", "#111424", "#161722"],
+    cloud: "#535384",
+    sparkle: "#CED6FF",
+    surface: "#1B1D2CA6",
+    panel: "#1B1D2C",
+    input: "#111320BA",
+    border: "#FFFFFF24",
+    line: "#D3D7FF27",
+    backgroundElement: "#292C42",
+    backgroundSelected: "#343D67",
+    accent: "#B8C3FF",
+    primary: "#B8C3FF",
+    onPrimary: "#172357",
+    gold: "#F1BF5F",
+    purple: "#D2BDF3",
+    error: "#FFB4AB",
+    overlay: "#0507119C",
+    types: {
+      ordinaire: ["#333F75", "#DCE1FF", "#B8C3FF"],
+      lucide: ["#614919", "#FFE0AD", "#F1BF5F"],
+      recurrent: ["#463562", "#ECDCFF", "#D2BDF3"],
+      cauchemar: ["#642B3C", "#FFDAD6", "#FFB4AB"],
+    },
   },
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export const Fonts = {
+  display: "Newsreader_600SemiBold",
+  body: "Lato_400Regular",
+  bold: "Lato_700Bold",
+  mono: "SplineSansMono_500Medium",
+};

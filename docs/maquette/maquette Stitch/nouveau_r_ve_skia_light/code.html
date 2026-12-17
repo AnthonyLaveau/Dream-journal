@@ -346,27 +346,49 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         sparkle: i % 6 === 0
       }));
       const clouds = [
-        { x: 55, y: 78, s: 1.1, speed: 0.16, tint: 'rgba(255,255,255,0.88)', shade: 'rgba(155,168,232,0.42)' },
-        { x: 265, y: 165, s: 0.95, speed: 0.11, tint: 'rgba(255,255,255,0.82)', shade: 'rgba(176,162,232,0.36)' },
-        { x: 115, y: 335, s: 1.2, speed: 0.09, tint: 'rgba(255,255,255,0.80)', shade: 'rgba(155,168,232,0.34)' },
-        { x: 295, y: 515, s: 1.0, speed: 0.14, tint: 'rgba(255,255,255,0.78)', shade: 'rgba(218,184,238,0.34)' },
-        { x: 90, y: 690, s: 1.05, speed: 0.12, tint: 'rgba(255,255,255,0.75)', shade: 'rgba(155,168,232,0.30)' }
+        { x: 65, y: 82, s: 1.25, speed: 0.14, top: 'rgba(255,255,255,0.85)', mid: 'rgba(244,242,255,0.52)', base: 'rgba(170,180,238,0.08)', glow: 'rgba(255,255,255,0.34)' },
+        { x: 270, y: 178, s: 1.05, speed: 0.10, top: 'rgba(255,255,255,0.78)', mid: 'rgba(238,232,255,0.46)', base: 'rgba(182,168,236,0.06)', glow: 'rgba(246,240,255,0.30)' },
+        { x: 115, y: 365, s: 1.35, speed: 0.08, top: 'rgba(255,255,255,0.76)', mid: 'rgba(240,236,255,0.44)', base: 'rgba(165,178,235,0.06)', glow: 'rgba(255,255,255,0.28)' },
+        { x: 295, y: 555, s: 1.10, speed: 0.12, top: 'rgba(255,255,255,0.74)', mid: 'rgba(248,238,255,0.42)', base: 'rgba(210,182,238,0.06)', glow: 'rgba(255,245,255,0.26)' },
+        { x: 85, y: 745, s: 1.15, speed: 0.11, top: 'rgba(255,255,255,0.70)', mid: 'rgba(238,236,255,0.38)', base: 'rgba(165,178,235,0.05)', glow: 'rgba(255,255,255,0.24)' }
       ];
+      function traceCloudPath(wScale, hScale) {
+        ctx.beginPath();
+        ctx.moveTo(-88 * wScale, 16 * hScale);
+        ctx.bezierCurveTo(-96 * wScale, 2 * hScale, -74 * wScale, -16 * hScale, -52 * wScale, -12 * hScale);
+        ctx.bezierCurveTo(-40 * wScale, -32 * hScale, -14 * wScale, -38 * hScale, 4 * wScale, -26 * hScale);
+        ctx.bezierCurveTo(22 * wScale, -40 * hScale, 52 * wScale, -30 * hScale, 60 * wScale, -10 * hScale);
+        ctx.bezierCurveTo(84 * wScale, -12 * hScale, 98 * wScale, 4 * hScale, 86 * wScale, 18 * hScale);
+        ctx.bezierCurveTo(56 * wScale, 26 * hScale, -56 * wScale, 26 * hScale, -88 * wScale, 16 * hScale);
+        ctx.closePath();
+      }
       function drawCloud(c) {
         ctx.save();
         ctx.translate(c.x, c.y);
         ctx.scale(c.s, c.s);
-        ctx.fillStyle = c.shade;
+        const halo = ctx.createRadialGradient(0, 2, 6, 0, 2, 108);
+        halo.addColorStop(0, c.glow);
+        halo.addColorStop(0.55, 'rgba(255,255,255,0.12)');
+        halo.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.ellipse(0, 12, 72, 22, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 2, 108, 42, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = c.tint;
-        const puffs = [[-36, 4, 28, 20], [0, -8, 36, 26], [38, 4, 26, 19], [-16, 10, 32, 18], [18, 10, 30, 18]];
-        puffs.forEach(([px, py, rx, ry]) => {
-          ctx.beginPath();
-          ctx.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2);
-          ctx.fill();
-        });
+        ctx.filter = 'blur(6px)';
+        const grad = ctx.createLinearGradient(0, -36, 0, 24);
+        grad.addColorStop(0, c.top);
+        grad.addColorStop(0.55, c.mid);
+        grad.addColorStop(1, c.base);
+        ctx.fillStyle = grad;
+        traceCloudPath(1, 1);
+        ctx.fill();
+        ctx.filter = 'blur(4px)';
+        const crest = ctx.createLinearGradient(0, -30, 0, 6);
+        crest.addColorStop(0, 'rgba(255,255,255,0.68)');
+        crest.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = crest;
+        traceCloudPath(0.76, 0.72);
+        ctx.fill();
         ctx.restore();
       }
       function drawSparkle(x, y, size, alpha) {

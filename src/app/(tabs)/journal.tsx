@@ -1,16 +1,19 @@
 // src/app/(tabs)/journal.tsx
 // Onglet « Journal » : charge les rêves et actualise la liste selon les filtres.
 
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text } from "react-native";
 
+import { DreamDetailModal } from "@/components/DreamDetailModal";
 import DreamFilters from "@/components/DreamFilters";
 import DreamList from "@/components/DreamList";
 import { Screen } from "@/components/Screen";
+import { Panel, SkiaButton, skiaStyles } from "@/components/Skia";
 import {
-  listTags,
+  countDreams,
+  deleteDream,
   searchDreams,
   type DreamFilters as Filters,
 } from "@/data/dream-repository";
@@ -26,9 +29,11 @@ type SearchResult = {
 export default function JournalScreen() {
   const db = useSQLiteContext();
   const theme = useTheme();
+  const { query: requestedQuery } = useLocalSearchParams<{ query?: string }>();
   const [filters, setFilters] = useState<Filters>({});
-  const [tags, setTags] = useState<{ items: Tag[]; failedAt?: number }>({ items: [] });
+  const [journalTotal, setJournalTotal] = useState<{ count: number; refreshVersion: number }>();
   const [search, setSearch] = useState<SearchResult>();
+  const [selectedDream, setSelectedDream] = useState<Dream>();
   const [refreshVersion, setRefreshVersion] = useState(0);
 
   function refresh() {
@@ -38,6 +43,33 @@ export default function JournalScreen() {
   function resetFilters() {
     setFilters({});
   }
+
+  function searchByTag(tag: Tag) {
+    const query = `#${tag.label}`;
+    setFilters((current) => ({
+      ...current,
+      query: current.query === query ? undefined : query,
+    }));
+  }
+
+  function editDream(dream: Dream) {
+    setSelectedDream(undefined);
+    router.push({ pathname: "/dream/[id]", params: { id: dream.id } });
+  }
+
+  async function removeDream(dream: Dream) {
+    await deleteDream(db, dream.id);
+    setSelectedDream((current) => current?.id === dream.id ? undefined : current);
+    refresh();
+  }
+
+  // Le tag choisi dans les statistiques devient un mot-clé dans le Journal.
+  useFocusEffect(useCallback(() => {
+    if (requestedQuery) {
+      setFilters({ query: requestedQuery });
+      router.setParams({ query: undefined });
+    }
+  }, [requestedQuery]));
 
   // Chaque nouveau critère invalide la recherche précédente, même si elle termine plus tard.
   useFocusEffect(
@@ -59,24 +91,18 @@ export default function JournalScreen() {
     }, [db, filters, refreshVersion]),
   );
 
-  // La liste des tags dépend du journal complet, indépendamment du résultat courant.
+  // Le compteur total dépend du journal complet, indépendamment du résultat courant.
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      listTags(db).then(
-        (usedTags) => {
-          if (!active) return;
-          setTags({ items: usedTags });
-          setFilters((current) =>
-            current.tagId && !usedTags.some((tag) => tag.id === current.tagId)
-              ? { ...current, tagId: undefined }
-              : current,
-          );
+      countDreams(db).then(
+        (count) => {
+          if (active) setJournalTotal({ count, refreshVersion });
         },
         (error) => {
           if (!active) return;
           console.error(error);
-          setTags((current) => ({ ...current, failedAt: refreshVersion }));
+          setJournalTotal(undefined);
         },
       );
       return () => {
@@ -87,11 +113,13 @@ export default function JournalScreen() {
 
   const current = search?.filters === filters ? search : undefined;
   const refreshing = !!current && current.refreshVersion !== refreshVersion;
+  const totalCount = journalTotal?.refreshVersion === refreshVersion ? journalTotal.count : undefined;
   const hasFilters = !!(
     filters.query?.trim() ||
     filters.type ||
     filters.tone ||
-    filters.tagId ||
+    filters.types?.length ||
+    filters.tones?.length ||
     filters.minClarity !== undefined ||
     filters.maxClarity !== undefined
   );
@@ -103,52 +131,56 @@ export default function JournalScreen() {
       style={styles.empty}
     />
   ) : (
-    <View style={styles.empty}>
-      <Text accessibilityLiveRegion="polite" style={{ color: theme.text }}>
+    <Panel style={styles.empty}>
+      <Text accessibilityLiveRegion="polite" style={[skiaStyles.sectionTitle, { color: theme.text, textAlign: "center" }]}>
         {current.dreams === null
           ? "Impossible de charger le Journal."
           : hasFilters ? "0 résultat" : "Aucun rêve pour le moment."}
       </Text>
       {(current.dreams === null || hasFilters) && (
-        <Pressable
-          accessibilityRole="button"
-          onPress={current.dreams === null ? refresh : resetFilters}
-          style={[styles.button, { backgroundColor: theme.backgroundElement }]}
-        >
-          <Text style={{ color: theme.text }}>
-            {current.dreams === null ? "Réessayer" : "Réinitialiser la recherche"}
-          </Text>
-        </Pressable>
+        <SkiaButton label={current.dreams === null ? "Réessayer" : "Réinitialiser la recherche"} icon="restart" onPress={current.dreams === null ? refresh : resetFilters} />
       )}
-    </View>
+      {current.dreams?.length === 0 && !hasFilters && (
+        <SkiaButton label="Nouveau rêve" icon="plus" variant="primary" onPress={() => router.navigate("/")} />
+      )}
+    </Panel>
   );
 
   return (
     <Screen>
-      <DreamFilters
-        value={filters}
-        tags={tags.items}
-        resultCount={current?.dreams?.length}
-        onChange={(changes) => setFilters((previous) => ({ ...previous, ...changes }))}
-        onReset={hasFilters ? resetFilters : undefined}
-      />
-      {tags.failedAt === refreshVersion && (
-        <Text style={[styles.error, { color: theme.error }]}>
-          Impossible de charger les tags. Rafraîchis le Journal pour réessayer.
-        </Text>
-      )}
       <DreamList
-        dreams={search?.dreams ?? []}
+        header={
+          <DreamFilters
+            value={filters}
+            resultCount={current?.dreams?.length}
+            totalCount={totalCount}
+            onChange={(changes) => setFilters((previous) => ({ ...previous, ...changes }))}
+            onReset={hasFilters ? resetFilters : undefined}
+          />
+        }
+        dreams={current?.dreams ?? []}
+        query={filters.query}
+        onReadDream={setSelectedDream}
+        onPressDream={editDream}
+        onDeleteDream={removeDream}
+        onTagPress={searchByTag}
         refreshing={refreshing}
         onRefresh={refresh}
         emptyContent={emptyContent}
       />
+      {selectedDream && (
+        <DreamDetailModal
+          dream={selectedDream}
+          onClose={() => setSelectedDream(undefined)}
+          onEdit={() => editDream(selectedDream)}
+          onDelete={() => removeDream(selectedDream)}
+          onTagPress={(tag) => { searchByTag(tag); setSelectedDream(undefined); }}
+        />
+      )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  empty: { alignItems: "center", marginTop: 32, gap: 12 },
-  button: { minHeight: 44, justifyContent: "center", paddingHorizontal: 16, borderRadius: 12 },
-  error: { paddingHorizontal: 16, paddingTop: 8 },
+  empty: { alignItems: "center", marginTop: 24, gap: 12 },
 });

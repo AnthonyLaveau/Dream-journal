@@ -1,22 +1,39 @@
-// src/app/(tabs)/_layout.tsx
-// Barre d'onglets native : Material 3 sur Android, barre système sur iOS.
-// Chaque <NativeTabs.Trigger name="..."> correspond à un fichier du dossier (tabs).
+// Les trois onglets Skia utilisent la même barre de navigation sur chaque plateforme.
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { Tabs } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { NativeTabs } from "expo-router/native-tabs";
+import { Fonts } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 
 export default function TabsLayout() {
+  const theme = useTheme();
+  const { bottom } = useSafeAreaInsets();
   return (
-    <NativeTabs>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Nouveau rêve</NativeTabs.Trigger.Label>
-        {/* sf = SF Symbols (iOS), md = Material Symbols (Android) */}
-        <NativeTabs.Trigger.Icon sf="square.and.pencil" md="edit_note" />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="journal">
-        <NativeTabs.Trigger.Label>Journal</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="book" md="auto_stories" />
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <Tabs screenOptions={{
+      headerShown: false,
+      tabBarHideOnKeyboard: true,
+      tabBarLabelPosition: "below-icon",
+      tabBarActiveTintColor: theme.accent,
+      tabBarInactiveTintColor: theme.textSecondary,
+      tabBarLabelStyle: { fontFamily: Fonts.bold, fontSize: 12, lineHeight: 16, flexShrink: 0 },
+      tabBarStyle: { backgroundColor: theme.panel, borderTopColor: theme.line, height: 62 + bottom },
+    }}>
+      <Tabs.Screen name="index" options={{
+        title: "Nouveau rêve",
+        tabBarAccessibilityLabel: "Nouveau rêve",
+        tabBarIcon: ({ size, focused }) => <MaterialCommunityIcons name={focused ? "plus-circle" : "plus-circle-outline"} size={size} color={focused ? theme.accent : theme.textSecondary} />,
+      }} />
+      <Tabs.Screen name="journal" options={{
+        title: "Journal",
+        tabBarAccessibilityLabel: "Journal",
+        tabBarIcon: ({ size, focused }) => <MaterialCommunityIcons name={focused ? "book-open-variant" : "book-open-outline"} size={size} color={focused ? theme.accent : theme.textSecondary} />,
+      }} />
+      <Tabs.Screen name="statistiques" options={{
+        title: "Statistiques",
+        tabBarAccessibilityLabel: "Statistiques",
+        tabBarIcon: ({ size, focused }) => <MaterialCommunityIcons name="chart-bar" size={size} color={focused ? theme.accent : theme.textSecondary} />,
+      }} />
+    </Tabs>
   );
 }

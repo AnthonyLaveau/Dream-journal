@@ -1,82 +1,100 @@
-// src/components/DreamList.tsx
-// Liste des rêves avec FlatList, le composant de liste de React Native :
-// il n'affiche que les lignes visibles et gère le « tirer pour rafraîchir ».
-
+// Cartes du Journal avec lecture, tags interactifs, modification et suppression.
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import type { ReactElement } from "react";
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 
+import DeleteDreamButton from "@/components/DeleteDreamButton";
+import { Chip, Panel, skiaStyles } from "@/components/Skia";
 import { useTheme } from "@/hooks/use-theme";
 import { formatDate } from "@/lib/text";
-import { DREAM_TYPE_LABELS, type Dream } from "@/types/dream";
+import { DREAM_TYPE_LABELS, type Dream, type Tag } from "@/types/dream";
 
 type Props = {
   dreams: Dream[];
-  /** Optionnel : action au toucher d'un rêve (ex. ouvrir l'écran de modification). */
-  onPressDream?: (dream: Dream) => void;
-  /** Optionnel : « tirer pour rafraîchir ». */
-  refreshing?: boolean;
-  onRefresh?: () => void;
-  emptyContent?: ReactElement;
+  header: ReactElement;
+  emptyContent: ReactElement;
+  query?: string;
+  refreshing: boolean;
+  onRefresh: () => void;
+  onReadDream: (dream: Dream) => void;
+  onPressDream: (dream: Dream) => void;
+  onDeleteDream: (dream: Dream) => Promise<void>;
+  onTagPress: (tag: Tag) => void;
 };
 
-/** Résumé affiché sous le récit : « 2 déc. 2026 · Lucide · #vol #ville » */
-function summary(dream: Dream): string {
-  const tags = dream.tags.map((tag) => `#${tag.label}`).join(" ");
-  return `${formatDate(dream.dreamDate)} · ${DREAM_TYPE_LABELS[dream.type]} · ${tags}`;
-}
-
 export default function DreamList({
-  dreams,
-  onPressDream,
-  refreshing = false,
-  onRefresh,
-  emptyContent,
+  dreams, header, emptyContent, query, refreshing, onRefresh,
+  onReadDream, onPressDream, onDeleteDream, onTagPress,
 }: Props) {
   const theme = useTheme();
-
+  const columns = useWindowDimensions().width >= 730 ? 2 : 1;
   return (
     <FlatList
+      key={columns}
+      numColumns={columns}
+      columnWrapperStyle={columns === 2 ? styles.columns : undefined}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
       data={dreams}
-      keyExtractor={(dream) => dream.id}
+      keyExtractor={(item) => item.id}
+      ListHeaderComponent={header}
+      ListEmptyComponent={emptyContent}
       refreshing={refreshing}
       onRefresh={onRefresh}
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={styles.content}
-      ListEmptyComponent={emptyContent ?? (
-        <Text style={[styles.empty, { color: theme.textSecondary }]}>
-          Aucun rêve pour le moment.
-        </Text>
-      )}
       renderItem={({ item }) => (
-        <Pressable
-          onPress={onPressDream ? () => onPressDream(item) : undefined}
-          style={({ pressed }) => [
-            styles.row,
-            {
-              backgroundColor: pressed
-                ? theme.backgroundSelected
-                : theme.backgroundElement,
-            },
-          ]}
-        >
-          <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>
-            {item.text}
-          </Text>
-          <Text style={[styles.summary, { color: theme.textSecondary }]}>
-            {summary(item)}
-          </Text>
-        </Pressable>
+        <Panel style={styles.card}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityHint="Ouvre le récit complet"
+            onPress={() => onReadDream(item)}
+            style={({ pressed }) => [styles.story, { opacity: pressed ? 0.7 : 1 }]}
+          >
+            <View style={styles.metadata}>
+              <View style={skiaStyles.wrap}>
+                <Text style={[skiaStyles.mono, { color: theme.textSecondary }]}>{formatDate(item.dreamDate)}</Text>
+                <Chip type={item.type} label={DREAM_TYPE_LABELS[item.type]} />
+              </View>
+              <Text style={[skiaStyles.mono, { color: theme.accent }]}>Clarté {item.clarity}/5</Text>
+            </View>
+            <Text numberOfLines={2} style={[skiaStyles.body, { color: theme.text }]}>{item.text}</Text>
+          </Pressable>
+          <View style={styles.footer}>
+            <View style={[skiaStyles.wrap, styles.tags]}>
+              {item.tags.map((tag) => (
+                <Chip
+                  key={tag.id}
+                  label={`#${tag.label}`}
+                  selected={query === `#${tag.label}`}
+                  onPress={() => onTagPress(tag)}
+                />
+              ))}
+            </View>
+            <View style={styles.actions}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Modifier le rêve"
+                onPress={() => onPressDream(item)}
+                style={({ pressed }) => [styles.edit, { opacity: pressed ? 0.6 : 1 }]}
+              >
+                <MaterialCommunityIcons name="pencil-outline" size={21} color={theme.textSecondary} />
+              </Pressable>
+              <DeleteDreamButton dreamText={item.text} onConfirm={() => onDeleteDream(item)} />
+            </View>
+          </View>
+        </Panel>
       )}
-      ItemSeparatorComponent={() => <View style={styles.separator} />}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16 },
-  row: { padding: 12, borderRadius: 12, gap: 4 },
-  title: { fontSize: 16, fontWeight: "500" },
-  summary: { fontSize: 13 },
-  separator: { height: 8 },
-  empty: { textAlign: "center", marginTop: 32 },
+  content: { padding: 16, paddingTop: 8, paddingBottom: 28 },
+  columns: { gap: 12 },
+  card: { flex: 1, marginBottom: 12, justifyContent: "space-between", paddingBottom: 10 },
+  story: { gap: 10 },
+  metadata: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 6 },
+  footer: { flexDirection: "row", alignItems: "center", gap: 4 },
+  tags: { flex: 1 },
+  actions: { flexDirection: "row", alignItems: "center" },
+  edit: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
 });

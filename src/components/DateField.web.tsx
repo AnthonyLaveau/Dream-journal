@@ -3,6 +3,8 @@
 
 import { StyleSheet, Text, View } from "react-native";
 
+import { skiaStyles } from "@/components/Skia";
+import { Fonts } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 
 type Props = {
@@ -14,7 +16,7 @@ export function DateField({ value, onChange }: Props) {
   const theme = useTheme();
   return (
     <View style={styles.row}>
-      <Text style={[styles.label, { color: theme.text }]}>Date du rêve</Text>
+      <Text style={[skiaStyles.label, { color: theme.text }]}>Date du rêve</Text>
       <input
         type="date"
         aria-label="Date du rêve"
@@ -24,7 +26,7 @@ export function DateField({ value, onChange }: Props) {
           if (event.target.value)
             onChange(new Date(event.target.value).toISOString());
         }}
-        style={{ fontSize: 16, padding: 6, colorScheme: theme.scheme }}
+        style={{ fontFamily: Fonts.body, fontSize: 15, padding: "8px 12px", minHeight: 40, borderRadius: 16, border: `1px solid ${theme.border}`, background: theme.input, color: theme.text, colorScheme: theme.scheme }}
       />
     </View>
   );
@@ -35,6 +37,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: 8,
   },
-  label: { fontSize: 16 },
 });

@@ -1,210 +1,168 @@
-// src/components/DreamForm.tsx
-// Formulaire de saisie d'un rêve, construit avec les composants universels d'Expo UI
-// (Jetpack Compose sur Android, SwiftUI sur iOS, HTML sur le web).
-// Réutilisable : création (valeurs vides) et modification (valeurs initiales).
-
-import {
-  Button,
-  Column,
-  Host,
-  Picker,
-  Row,
-  Slider,
-  Text,
-  TextInput,
-  useNativeState,
-} from "@expo/ui";
-import { useState } from "react";
-import { ScrollView, StyleSheet } from "react-native";
+// Formulaire partagé entre la création et la modification d’un rêve.
+import { useRef, useState, type ReactNode } from "react";
+import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { DateField } from "@/components/DateField";
+import { Chip, PageHeading, Panel, SkiaButton, skiaStyles } from "@/components/Skia";
 import { useTheme } from "@/hooks/use-theme";
 import { splitList } from "@/lib/text";
-import {
-  DREAM_TYPE_LABELS,
-  DREAM_TYPES,
-  emptyDreamInput,
-  TONE_LABELS,
-  TONES,
-  type DreamInput,
-  type DreamType,
-  type Tone,
-} from "@/types/dream";
+import { DREAM_TYPE_LABELS, DREAM_TYPES, emptyDreamInput, TONE_LABELS, TONES, type DreamInput } from "@/types/dream";
 
 type Props = {
   initialValue?: DreamInput;
   submitLabel?: string;
-  /** Appelé avec les données validées. Le formulaire attend la fin de l'enregistrement. */
   onSubmit: (input: DreamInput) => Promise<void>;
+  onCancel?: () => void;
+  renderFooter?: (saving: boolean) => ReactNode;
 };
 
 export default function DreamForm({
-  initialValue = emptyDreamInput(),
-  submitLabel = "Enregistrer",
-  onSubmit,
+  initialValue, submitLabel = "Enregistrer le rêve", onSubmit, onCancel, renderFooter,
 }: Props) {
   const theme = useTheme();
-
-  // Les champs texte d'Expo UI utilisent un « état natif » créé avec useNativeState.
-  const text = useNativeState(initialValue.text);
-  const characters = useNativeState(initialValue.characters.join(", "));
-  const tags = useNativeState(initialValue.tags.join(", "));
-
-  // Les autres champs utilisent un useState classique.
-  const [dreamDate, setDreamDate] = useState(initialValue.dreamDate);
-  const [type, setType] = useState<DreamType>(initialValue.type);
-  const [tone, setTone] = useState<Tone>(initialValue.tone);
-  const [clarity, setClarity] = useState(initialValue.clarity);
-
-  const [error, setError] = useState<string | null>(null);
+  const [values, setValues] = useState(() => initialValue ?? emptyDreamInput());
+  const [characters, setCharacters] = useState(() => values.characters.join(", "));
+  const [tags, setTags] = useState(() => values.tags.join(", "));
+  const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
+  const submitting = useRef(false);
+  const tagLabels = splitList(tags);
+  const fieldStyle = [styles.input, skiaStyles.body, { color: theme.text, backgroundColor: theme.input, borderColor: theme.border }];
+  const labelStyle = [skiaStyles.label, { color: theme.text }];
 
-  const reset = () => {
-    const empty = emptyDreamInput();
-    text.set(empty.text);
-    characters.set("");
-    tags.set("");
-    setDreamDate(empty.dreamDate);
-    setType(empty.type);
-    setTone(empty.tone);
-    setClarity(empty.clarity);
-  };
+  function setField<K extends keyof DreamInput>(key: K, value: DreamInput[K]) {
+    setValues((current) => ({ ...current, [key]: value }));
+  }
 
-  const handleSubmit = async () => {
-    const input: DreamInput = {
-      text: text.get().trim(),
-      dreamDate,
-      type,
-      tone,
-      clarity,
-      characters: splitList(characters.get()),
-      tags: splitList(tags.get()),
+  async function handleSubmit() {
+    if (submitting.current) return;
+    const input = {
+      ...values,
+      text: values.text.trim(),
+      characters: splitList(characters),
+      tags: tagLabels,
     };
-
-    // Validation simple avant l'enregistrement
     if (!input.text) return setError("Décris ton rêve avant de l’enregistrer.");
-    if (input.tags.length < 2)
-      return setError("Ajoute au moins 2 tags, séparés par des virgules.");
+    if (input.tags.length < 2) return setError("Ajoute au moins 2 tags, séparés par des virgules.");
 
-    setError(null);
+    submitting.current = true;
     setSaving(true);
+    setError(undefined);
     try {
       await onSubmit(input);
-      if (!initialValue.text) reset(); // en création, on vide le formulaire
-    } catch (e) {
-      console.error(e);
+      if (!initialValue) {
+        setValues(emptyDreamInput());
+        setCharacters("");
+        setTags("");
+      }
+    } catch (error) {
+      console.error(error);
       setError("L’enregistrement a échoué. Réessaie.");
     } finally {
+      submitting.current = false;
       setSaving(false);
     }
-  };
+  }
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-    >
-      <Host
-        matchContents={{ vertical: true }}
-        colorScheme={theme.scheme}
-        style={{ width: "100%" }}
-      >
-        <Column spacing={12} style={{ width: "100%" }}>
-          <Text textStyle={{ fontWeight: "bold" }}>Récit</Text>
-          <TextInput
-            value={text}
-            placeholder="Je me trouvais dans…"
-            accessibilityLabel="Récit du rêve"
-            multiline
-            numberOfLines={5}
-            style={{ width: "100%" }}
-          />
-        </Column>
-      </Host>
-
-      {/* Le sélecteur de date gère son propre Host (voir DateField.tsx). */}
-      <DateField value={dreamDate} onChange={setDreamDate} />
-
-      <Host
-        matchContents={{ vertical: true }}
-        colorScheme={theme.scheme}
-        style={{ width: "100%" }}
-      >
-        <Column spacing={16} style={{ width: "100%" }}>
-          <Row alignment="center" spacing={12}>
-            <Text>Type</Text>
-            <Picker
-              selectedValue={type}
-              onValueChange={setType}
-              accessibilityLabel="Type de rêve"
-            >
-              {DREAM_TYPES.map((value) => (
-                <Picker.Item
-                  key={value}
-                  label={DREAM_TYPE_LABELS[value]}
-                  value={value}
-                />
-              ))}
-            </Picker>
-          </Row>
-
-          <Row alignment="center" spacing={12}>
-            <Text>Tonalité</Text>
-            <Picker
-              selectedValue={tone}
-              onValueChange={setTone}
-              accessibilityLabel="Tonalité"
-            >
-              {TONES.map((value) => (
-                <Picker.Item
-                  key={value}
-                  label={TONE_LABELS[value]}
-                  value={value}
-                />
-              ))}
-            </Picker>
-          </Row>
-
-          <Column spacing={4}>
-            <Text>{`Clarté : ${clarity} / 5`}</Text>
-            <Slider
-              value={clarity}
-              min={1}
-              max={5}
-              step={1}
-              onValueChange={(value) => setClarity(Math.round(value))}
+    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      {!initialValue && <PageHeading title="Nouveau rêve" />}
+      <View style={styles.grid}>
+        <Panel style={styles.column}>
+          <DateField value={values.dreamDate} onChange={(value) => setField("dreamDate", value)} />
+          <View style={styles.field}>
+            <Text style={labelStyle}>Récit</Text>
+            <TextInput
+              accessibilityLabel="Récit du rêve"
+              placeholder="Décris ton rêve dès le réveil…"
+              placeholderTextColor={theme.textSecondary}
+              value={values.text}
+              onChangeText={(text) => setField("text", text)}
+              multiline
+              style={[fieldStyle, styles.story]}
             />
-          </Column>
-
-          <TextInput
-            value={characters}
-            placeholder="Personnages (séparés par des virgules)"
-            accessibilityLabel="Personnages"
-            style={{ width: "100%" }}
-          />
-          <TextInput
-            value={tags}
-            placeholder="Tags : vol, océan, école… (au moins 2)"
-            accessibilityLabel="Tags"
-            autoCapitalize="none"
-            style={{ width: "100%" }}
-          />
-
-          {error ? (
-            <Text textStyle={{ color: theme.error }}>{error}</Text>
-          ) : null}
-
-          <Button
-            label={saving ? "Enregistrement…" : submitLabel}
-            onPress={handleSubmit}
-            disabled={saving}
-          />
-        </Column>
-      </Host>
+          </View>
+          <View style={styles.field}>
+            <Text style={labelStyle}>Personnages</Text>
+            <TextInput
+              accessibilityLabel="Personnages"
+              placeholder="Ex. Claire, Thomas"
+              placeholderTextColor={theme.textSecondary}
+              value={characters}
+              onChangeText={setCharacters}
+              style={fieldStyle}
+            />
+          </View>
+          <View style={styles.field}>
+            <Text style={labelStyle}>Tags</Text>
+            <TextInput
+              accessibilityLabel="Tags"
+              placeholder="Ex. vol, forêt, océan"
+              placeholderTextColor={theme.textSecondary}
+              autoCapitalize="none"
+              value={tags}
+              onChangeText={setTags}
+              style={fieldStyle}
+            />
+            <Text style={[skiaStyles.mono, { color: theme.textSecondary }]}>Au moins 2 tags, séparés par des virgules.</Text>
+            {tagLabels.length > 0 && (
+              <View style={skiaStyles.wrap}>
+                {tagLabels.map((tag) => <Chip key={tag} label={`#${tag}`} />)}
+              </View>
+            )}
+          </View>
+        </Panel>
+        <Panel style={styles.column}>
+          <View style={styles.field}>
+            <Text style={labelStyle}>Type de rêve</Text>
+            <View style={skiaStyles.wrap}>
+              {DREAM_TYPES.map((type) => (
+                <Chip key={type} label={DREAM_TYPE_LABELS[type]} type={type} selected={type === values.type} onPress={() => setField("type", type)} />
+              ))}
+            </View>
+          </View>
+          <View style={styles.field}>
+            <Text style={labelStyle}>Tonalité</Text>
+            <View style={skiaStyles.wrap}>
+              {TONES.map((tone) => (
+                <Chip key={tone} label={TONE_LABELS[tone]} selected={tone === values.tone} onPress={() => setField("tone", tone)} />
+              ))}
+            </View>
+          </View>
+          <View style={styles.field}>
+            <View style={styles.row}>
+              <Text style={labelStyle}>Clarté</Text>
+              <Text style={[skiaStyles.mono, { color: theme.accent }]}>{values.clarity} / 5</Text>
+            </View>
+            <View style={skiaStyles.wrap}>
+              {[1, 2, 3, 4, 5].map((level) => (
+                <Chip key={level} label={String(level)} selected={level === values.clarity} onPress={() => setField("clarity", level)} />
+              ))}
+            </View>
+            <View style={styles.row}>
+              <Text style={[skiaStyles.mono, { color: theme.textSecondary }]}>Flou</Text>
+              <Text style={[skiaStyles.mono, { color: theme.textSecondary }]}>Très net</Text>
+            </View>
+          </View>
+        </Panel>
+      </View>
+      {error && <Text accessibilityRole="alert" style={[skiaStyles.label, { color: theme.error }]}>{error}</Text>}
+      <View style={[skiaStyles.wrap, styles.actions]}>
+        {onCancel && <SkiaButton label="Annuler" disabled={saving} onPress={onCancel} />}
+        <SkiaButton label={saving ? "Enregistrement…" : submitLabel} icon="check" variant="primary" disabled={saving} onPress={handleSubmit} />
+      </View>
+      {renderFooter?.(saving)}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, gap: 16 },
+  content: { padding: 16, paddingTop: 8, paddingBottom: 28, gap: 16 },
+  grid: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 12 },
+  column: { flexGrow: 1, flexBasis: 320, maxWidth: "100%", gap: 18 },
+  field: { gap: 7 },
+  input: { minHeight: 44, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 14, borderWidth: 1 },
+  story: { minHeight: 132, textAlignVertical: "top" },
+  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  actions: { justifyContent: "flex-end" },
 });

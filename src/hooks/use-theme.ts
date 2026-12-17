@@ -1,15 +1,16 @@
-/**
- * Renvoie les couleurs du thème courant (clair ou sombre) et le nom du thème.
- * Learn more about light and dark modes:
- * https://docs.expo.dev/guides/color-schemes/
- */
+// Couleurs courantes et commande de changement de thème.
+import { createContext, useContext } from "react";
 
 import { Colors } from "@/constants/theme";
-import { useColorScheme } from "@/hooks/use-color-scheme";
+
+export type ThemeScheme = keyof typeof Colors;
+
+export const ThemeContext = createContext<{
+  scheme: ThemeScheme;
+  toggleTheme: () => void;
+}>({ scheme: "light", toggleTheme: () => {} });
 
 export function useTheme() {
-  const scheme: "light" | "dark" =
-    useColorScheme() === "dark" ? "dark" : "light";
-
-  return { ...Colors[scheme], scheme };
+  const { scheme, toggleTheme } = useContext(ThemeContext);
+  return { ...Colors[scheme], scheme, toggleTheme };
 }

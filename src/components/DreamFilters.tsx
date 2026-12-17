@@ -1,6 +1,5 @@
-// Barre de recherche du Journal, filtre de tags et panneau latéral.
-
-import { Host, Picker } from "@expo/ui";
+// Recherche du Journal et panneau latéral à filtres combinables.
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useState } from "react";
 import {
   Keyboard,
@@ -14,102 +13,103 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { ClarityRange } from "@/components/ClarityRange";
+import { Chip, PageHeading, SkiaButton, skiaStyles } from "@/components/Skia";
+import { Fonts } from "@/constants/theme";
 import type { DreamFilters as Filters } from "@/data/dream-repository";
 import { useTheme } from "@/hooks/use-theme";
 import {
-  DREAM_TYPES,
   DREAM_TYPE_LABELS,
   TONES,
   TONE_LABELS,
   type DreamType,
-  type Tag,
-  type Tone,
 } from "@/types/dream";
 
 type Props = {
   value: Filters;
-  tags: Tag[];
   resultCount?: number;
+  totalCount?: number;
   onChange: (changes: Partial<Filters>) => void;
   onReset?: () => void;
 };
 
-const CLARITY_VALUES = [1, 2, 3, 4, 5];
+const drawerTypes = [
+  "ordinaire",
+  "lucide",
+  "recurrent",
+  "cauchemar",
+] as const satisfies readonly DreamType[];
 
-/** Une jauge à cinq crans commune aux deux bornes. */
-function ClarityRange({ value, onChange }: Pick<Props, "value" | "onChange">) {
+function toggle<T>(values: T[], item: T): T[] {
+  return values.includes(item)
+    ? values.filter((value) => value !== item)
+    : [...values, item];
+}
+
+/** Pastilles sobres et sélection bleue des groupes du panneau. */
+function FilterGroup<T extends string>({
+  title,
+  options,
+  labels,
+  selected,
+  onChange,
+}: {
+  title: string;
+  options: readonly T[];
+  labels: Record<T, string>;
+  selected: T[];
+  onChange: (items: T[]) => void;
+}) {
   const theme = useTheme();
-  const [bound, setBound] = useState<"min" | "max">("min");
-  const minimum = value.minClarity ?? 1;
-  const maximum = value.maxClarity ?? 5;
-
-  function selectClarity(clarity: number) {
-    if (bound === "min") {
-      onChange({ minClarity: clarity === 1 ? undefined : clarity });
-    } else {
-      onChange({ maxClarity: clarity === 5 ? undefined : clarity });
-    }
-  }
-
+  const dark = theme.scheme === "dark";
+  const accent = dark ? theme.accent : "#4D60C8";
+  const outline = dark ? "#45464F" : "#C5C6D0";
   return (
     <View style={styles.group}>
-      <Text style={[styles.label, { color: theme.text }]}>Clarté</Text>
-      <View style={styles.row}>
-        {([
-          { key: "min", label: "Minimum", value: minimum },
-          { key: "max", label: "Maximum", value: maximum },
-        ] as const).map((option) => (
+      <View style={styles.between}>
+        <Text style={[skiaStyles.label, { color: theme.text }]}>{title}</Text>
+        {selected.length > 0 && (
           <Pressable
-            key={option.key}
             accessibilityRole="button"
-            accessibilityState={{ selected: bound === option.key }}
-            onPress={() => setBound(option.key)}
-            style={[
-              styles.button,
-              styles.grow,
-              {
-                backgroundColor:
-                  bound === option.key ? theme.text : theme.backgroundElement,
-              },
-            ]}
+            accessibilityLabel={`${title}, effacer la sélection et afficher tous les résultats`}
+            onPress={() => onChange([])}
+            style={styles.textAction}
           >
-            <Text
-              style={{
-                color: bound === option.key ? theme.background : theme.text,
-              }}
-            >
-              {option.label} {option.value}
+            <Text style={[styles.smallAction, { color: theme.accent }]}>
+              Effacer
             </Text>
           </Pressable>
-        ))}
+        )}
       </View>
-      <View style={styles.gauge}>
-        {CLARITY_VALUES.map((clarity) => {
-          const inRange = clarity >= minimum && clarity <= maximum;
-          const disabled = bound === "min" ? clarity > maximum : clarity < minimum;
+      <View style={styles.pills}>
+        {options.map((option) => {
+          const active = selected.includes(option);
           return (
             <Pressable
-              key={clarity}
+              key={option}
               accessibilityRole="button"
-              accessibilityLabel={`Clarté ${bound === "min" ? "minimale" : "maximale"} ${clarity} sur 5`}
-              accessibilityState={{
-                disabled,
-                selected: clarity === (bound === "min" ? minimum : maximum),
-              }}
-              disabled={disabled}
-              onPress={() => selectClarity(clarity)}
-              style={[
-                styles.mark,
-                { backgroundColor: inRange ? theme.text : theme.backgroundElement },
+              accessibilityState={{ selected: active }}
+              onPress={() => onChange(toggle(selected, option))}
+              style={({ pressed }) => [
+                styles.pill,
+                {
+                  borderColor: active ? accent : outline,
+                  backgroundColor: active
+                    ? accent
+                    : dark
+                      ? "#1F1F23"
+                      : "#F2F0F6",
+                  opacity: pressed ? 0.72 : 1,
+                },
               ]}
             >
               <Text
-                style={{
-                  color: inRange ? theme.background : theme.textSecondary,
-                  fontWeight: clarity === minimum || clarity === maximum ? "700" : "400",
-                }}
+                style={[
+                  styles.pillLabel,
+                  { color: active ? theme.onPrimary : theme.textSecondary },
+                ]}
               >
-                {clarity}
+                {labels[option]}
               </Text>
             </Pressable>
           );
@@ -119,175 +119,361 @@ function ClarityRange({ value, onChange }: Pick<Props, "value" | "onChange">) {
   );
 }
 
-export default function DreamFilters({ value, tags, resultCount, onChange, onReset }: Props) {
+export default function DreamFilters({
+  value,
+  resultCount,
+  totalCount,
+  onChange,
+  onReset,
+}: Props) {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
+  const types = value.types ?? [];
+  const tones = value.tones ?? [];
+  const min = value.minClarity ?? 1;
+  const max = value.maxClarity ?? 5;
+  const clarityActive = min !== 1 || max !== 5;
+  const filterCount = types.length + tones.length + Number(clarityActive);
+  const resultLabel =
+    resultCount === undefined
+      ? undefined
+      : `${resultCount} résultat${resultCount > 1 ? "s" : ""}`;
+  const countLabel =
+    resultCount === undefined
+      ? undefined
+      : onReset
+        ? `${resultLabel}${totalCount !== undefined ? ` sur ${totalCount}` : ""}`
+        : `${resultCount} rêve${resultCount === 1 ? "" : "s"} enregistré${resultCount === 1 ? "" : "s"}`;
+  const dark = theme.scheme === "dark";
+  const drawerBorder = dark ? "#FFFFFF26" : "#FFFFFF";
+  const separator = dark ? "#FFFFFF26" : "#C5C6D099";
+  const changeTypes = (values: typeof types) => onChange({ types: values });
+  const changeTones = (values: typeof tones) => onChange({ tones: values });
+
+  function closeDrawer() {
+    setOpen(false);
+  }
 
   return (
-    <View style={styles.toolbar}>
-      <View style={styles.row}>
+    <View style={styles.filters}>
+      <PageHeading
+        title="Journal"
+        subtitle={countLabel}
+        action={
+          <View style={skiaStyles.wrap}>
+            <SkiaButton
+              label="Réinitialiser la recherche et les filtres"
+              icon="restart"
+              iconOnly
+              onPress={() => onReset?.()}
+              disabled={!onReset}
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                filterCount ? `Filtres (${filterCount})` : "Filtres"
+              }
+              onPress={() => {
+                Keyboard.dismiss();
+                setOpen(true);
+              }}
+              style={({ pressed }) => [
+                styles.filterButton,
+                {
+                  backgroundColor: theme.surface,
+                  borderColor: theme.border,
+                  opacity: pressed ? 0.75 : 1,
+                },
+              ]}
+            >
+              <MaterialCommunityIcons
+                name="tune-variant"
+                color={theme.text}
+                size={19}
+              />
+              <Text style={[skiaStyles.label, { color: theme.text }]}>
+                Filtres
+              </Text>
+              {filterCount > 0 && (
+                <Text
+                  style={[
+                    styles.badge,
+                    {
+                      backgroundColor: dark ? theme.accent : "#4D60C8",
+                      color: theme.onPrimary,
+                    },
+                  ]}
+                >
+                  {filterCount}
+                </Text>
+              )}
+            </Pressable>
+          </View>
+        }
+      />
+      <View
+        style={[
+          styles.search,
+          { backgroundColor: theme.surface, borderColor: theme.border },
+        ]}
+      >
+        <MaterialCommunityIcons
+          name="magnify"
+          color={theme.textSecondary}
+          size={22}
+        />
         <TextInput
-          accessibilityLabel="Rechercher dans les rêves"
-          autoCapitalize="none"
+          accessibilityLabel="Rechercher par récit, personnage ou tag"
+          placeholder="Rechercher par récit, personnage, tag…"
+          placeholderTextColor={theme.textSecondary}
           value={value.query ?? ""}
           onChangeText={(query) => onChange({ query })}
-          placeholder="Rechercher un rêve…"
-          placeholderTextColor={theme.textSecondary}
+          autoCapitalize="none"
           returnKeyType="search"
-          style={[
-            styles.search,
-            { color: theme.text, backgroundColor: theme.backgroundElement },
-          ]}
+          style={[styles.searchInput, skiaStyles.body, { color: theme.text }]}
         />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: open }}
-          onPress={() => {
-            Keyboard.dismiss();
-            setOpen(true);
-          }}
-          style={[styles.button, { backgroundColor: theme.backgroundElement }]}
-        >
-          <Text style={[styles.label, { color: theme.text }]}>Filtres</Text>
-        </Pressable>
-      </View>
-
-      <View style={styles.row}>
-        <Text style={[styles.label, { color: theme.text }]}>Tag</Text>
-        <Host
-          matchContents={{ vertical: true }}
-          colorScheme={theme.scheme}
-          style={styles.grow}
-        >
-          <Picker
-            accessibilityLabel="Filtrer par tag"
-            selectedValue={value.tagId ?? ""}
-            onValueChange={(tagId) => onChange({ tagId: tagId || undefined })}
+        {!!value.query && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Effacer le mot-clé"
+            onPress={() => onChange({ query: "" })}
+            style={styles.clear}
           >
-            <Picker.Item label="Tous" value="" />
-            {tags.map(({ id, label }) => (
-              <Picker.Item key={id} label={label} value={id} />
-            ))}
-          </Picker>
-        </Host>
-      </View>
-
-      {open && (
-        <Modal transparent animationType="fade" onRequestClose={close}>
-          <View style={styles.overlay}>
-            <Pressable
-              accessible={false}
-              onPress={close}
-              style={StyleSheet.absoluteFill}
+            <MaterialCommunityIcons
+              name="close"
+              color={theme.textSecondary}
+              size={20}
             />
-            <SafeAreaView
-              accessibilityViewIsModal
-              edges={["top", "right", "bottom"]}
-              style={[styles.panel, { backgroundColor: theme.background }]}
-            >
-              <ScrollView contentContainerStyle={styles.panelContent}>
-                <View style={[styles.row, styles.panelHeader]}>
-                  <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
-                    Filtres
-                  </Text>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={close}
-                    style={[styles.button, { backgroundColor: theme.backgroundElement }]}
-                  >
-                    <Text style={{ color: theme.text }}>Fermer</Text>
-                  </Pressable>
-                </View>
-
-                <View style={styles.group}>
-                  <Text style={[styles.label, { color: theme.text }]}>Type</Text>
-                  <Host matchContents={{ vertical: true }} colorScheme={theme.scheme}>
-                    <Picker<DreamType | "">
-                      accessibilityLabel="Filtrer par type"
-                      selectedValue={value.type ?? ""}
-                      onValueChange={(type) => onChange({ type: type || undefined })}
-                    >
-                      <Picker.Item label="Tous" value="" />
-                      {DREAM_TYPES.map((type) => (
-                        <Picker.Item key={type} label={DREAM_TYPE_LABELS[type]} value={type} />
-                      ))}
-                    </Picker>
-                  </Host>
-                </View>
-
-                <View style={styles.group}>
-                  <Text style={[styles.label, { color: theme.text }]}>Tonalité</Text>
-                  <Host matchContents={{ vertical: true }} colorScheme={theme.scheme}>
-                    <Picker<Tone | "">
-                      accessibilityLabel="Filtrer par tonalité"
-                      selectedValue={value.tone ?? ""}
-                      onValueChange={(tone) => onChange({ tone: tone || undefined })}
-                    >
-                      <Picker.Item label="Tous" value="" />
-                      {TONES.map((tone) => (
-                        <Picker.Item key={tone} label={TONE_LABELS[tone]} value={tone} />
-                      ))}
-                    </Picker>
-                  </Host>
-                </View>
-
-                <ClarityRange value={value} onChange={onChange} />
-                <Text accessibilityLiveRegion="polite" style={{ color: theme.textSecondary }}>
-                  {resultCount === undefined
-                    ? ""
-                    : `${resultCount} résultat${resultCount > 1 ? "s" : ""}`}
-                </Text>
-                {resultCount === 0 && onReset && (
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={onReset}
-                    style={[styles.button, { backgroundColor: theme.backgroundElement }]}
-                  >
-                    <Text style={{ color: theme.text }}>Réinitialiser la recherche</Text>
-                  </Pressable>
-                )}
-              </ScrollView>
-            </SafeAreaView>
-          </View>
-        </Modal>
+          </Pressable>
+        )}
+      </View>
+      {filterCount > 0 && (
+        <View style={skiaStyles.wrap}>
+          {types.map((type) => (
+            <Chip
+              key={type}
+              label={DREAM_TYPE_LABELS[type]}
+              onRemove={() => changeTypes(toggle(types, type))}
+            />
+          ))}
+          {tones.map((tone) => (
+            <Chip
+              key={tone}
+              label={TONE_LABELS[tone]}
+              onRemove={() => changeTones(toggle(tones, tone))}
+            />
+          ))}
+          {clarityActive && (
+            <Chip
+              label={`Clarté ${min}–${max}/5`}
+              onRemove={() =>
+                onChange({ minClarity: undefined, maxClarity: undefined })
+              }
+            />
+          )}
+        </View>
       )}
+      <Modal
+        visible={open}
+        transparent
+        animationType="fade"
+        onRequestClose={closeDrawer}
+      >
+        <View
+          style={[
+            styles.overlay,
+            { backgroundColor: dark ? "#0000008C" : "#1723574D" },
+          ]}
+        >
+          <Pressable
+            accessible={false}
+            style={StyleSheet.absoluteFill}
+            onPress={closeDrawer}
+          />
+          <SafeAreaView
+            aria-label="Filtres des rêves"
+            accessibilityViewIsModal
+            edges={["top", "bottom", "right"]}
+            style={[
+              styles.drawer,
+              {
+                backgroundColor: dark ? "#151726F2" : "#FAF8FEF5",
+                borderColor: drawerBorder,
+              },
+            ]}
+          >
+            <View style={styles.between}>
+              <View style={styles.drawerHeading}>
+                <Text
+                  accessibilityRole="header"
+                  style={[styles.drawerTitle, { color: theme.text }]}
+                >
+                  Filtres
+                </Text>
+                <Text
+                  accessibilityLiveRegion="polite"
+                  style={[skiaStyles.mono, { color: theme.textSecondary }]}
+                >
+                  {resultLabel ?? "Recherche…"}
+                </Text>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Fermer les filtres"
+                onPress={closeDrawer}
+                style={({ pressed }) => [
+                  styles.close,
+                  pressed && { backgroundColor: theme.backgroundElement },
+                ]}
+              >
+                <MaterialCommunityIcons
+                  name="close"
+                  color={theme.textSecondary}
+                  size={22}
+                />
+              </Pressable>
+            </View>
+
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.drawerBody}
+              keyboardShouldPersistTaps="handled"
+            >
+              <FilterGroup
+                title="Type de rêve"
+                options={drawerTypes}
+                labels={DREAM_TYPE_LABELS}
+                selected={types}
+                onChange={changeTypes}
+              />
+              <FilterGroup
+                title="Tonalité"
+                options={TONES}
+                labels={TONE_LABELS}
+                selected={tones}
+                onChange={changeTones}
+              />
+              <ClarityRange
+                min={min}
+                max={max}
+                onChange={(minimum, maximum) =>
+                  onChange({
+                    minClarity: minimum === 1 ? undefined : minimum,
+                    maxClarity: maximum === 5 ? undefined : maximum,
+                  })
+                }
+              />
+            </ScrollView>
+
+            <View style={[styles.footer, { borderTopColor: separator }]}>
+              <SkiaButton
+                label="Réinitialiser"
+                onPress={() => onReset?.()}
+                disabled={!onReset}
+                style={[styles.footerButton, { borderColor: separator }]}
+              />
+              <SkiaButton
+                label="Appliquer"
+                variant="primary"
+                onPress={closeDrawer}
+                style={styles.footerButton}
+              />
+            </View>
+          </SafeAreaView>
+        </View>
+      </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  toolbar: { paddingHorizontal: 16, paddingTop: 16, gap: 8 },
-  row: { flexDirection: "row", alignItems: "center", gap: 8 },
-  group: { gap: 8 },
-  grow: { flex: 1 },
+  filters: { gap: 12, marginBottom: 14 },
+  between: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  filterButton: {
+    minHeight: 44,
+    paddingHorizontal: 13,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    borderRadius: 22,
+    borderWidth: 1,
+  },
+  badge: {
+    minWidth: 19,
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    borderRadius: 10,
+    textAlign: "center",
+    fontFamily: Fonts.mono,
+    fontSize: 11,
+  },
   search: {
-    flex: 1,
-    minWidth: 0,
-    minHeight: 48,
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    fontSize: 16,
+    minHeight: 49,
+    paddingLeft: 13,
+    paddingRight: 6,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    borderRadius: 16,
+    borderWidth: 1,
   },
-  button: {
-    minHeight: 44,
+  searchInput: { flex: 1, minWidth: 0, paddingVertical: 9 },
+  clear: {
+    height: 44,
+    width: 44,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 14,
-    borderRadius: 12,
   },
-  overlay: { flex: 1, alignItems: "flex-end", backgroundColor: "rgba(0, 0, 0, 0.45)" },
-  panel: { height: "100%", width: "88%", maxWidth: 400 },
-  panelContent: { padding: 20, gap: 24 },
-  panelHeader: { justifyContent: "space-between" },
-  title: { fontSize: 22, fontWeight: "700" },
-  label: { fontSize: 16, fontWeight: "600" },
-  gauge: { flexDirection: "row", gap: 3 },
-  mark: {
+  overlay: { flex: 1, alignItems: "flex-end" },
+  drawer: {
     flex: 1,
-    minHeight: 44,
+    width: 320,
+    maxWidth: "86%",
+    paddingHorizontal: 22,
+    paddingVertical: 16,
+    gap: 12,
+    borderLeftWidth: 1,
+    boxShadow: "-10px 0 34px #00000038",
+  },
+  drawerHeading: { gap: 2 },
+  drawerTitle: { fontFamily: Fonts.display, fontSize: 23, lineHeight: 27 },
+  close: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 8,
   },
+  drawerBody: { flexGrow: 1, paddingTop: 6, paddingBottom: 12, gap: 22 },
+  group: { gap: 7 },
+  pills: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 7,
+  },
+  pill: {
+    minHeight: 36,
+    justifyContent: "center",
+    paddingHorizontal: 13,
+    paddingVertical: 6,
+    borderWidth: 1,
+    borderRadius: 22,
+  },
+  pillLabel: { fontFamily: Fonts.bold, fontSize: 12 },
+  textAction: { paddingVertical: 6 },
+  smallAction: { fontFamily: Fonts.bold, fontSize: 12 },
+  footer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+    paddingTop: 12,
+    borderTopWidth: 1,
+  },
+  footerButton: { flexGrow: 1 },
 });

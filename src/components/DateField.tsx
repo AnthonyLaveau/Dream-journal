@@ -3,11 +3,11 @@
 // sélecteur compact sur iOS. La version web est dans DateField.web.tsx :
 // Metro choisit automatiquement le bon fichier selon la plateforme.
 
-import { Button, Host } from "@expo/ui";
 import { DateTimePicker } from "@expo/ui/community/datetime-picker";
 import { useState } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
 
+import { SkiaButton, skiaStyles } from "@/components/Skia";
 import { useTheme } from "@/hooks/use-theme";
 import { formatDate } from "@/lib/text";
 
@@ -24,7 +24,7 @@ export function DateField({ value, onChange }: Props) {
   if (Platform.OS === "ios") {
     return (
       <View style={styles.row}>
-        <Text style={[styles.label, { color: theme.text }]}>Date du rêve</Text>
+        <Text style={[skiaStyles.label, { color: theme.text }]}>Date du rêve</Text>
         <DateTimePicker
           value={date}
           mode="date"
@@ -40,17 +40,10 @@ export function DateField({ value, onChange }: Props) {
   // Android : un bouton ouvre la boîte de dialogue.
   return (
     <>
-      <Host
-        matchContents={{ vertical: true }}
-        colorScheme={theme.scheme}
-        style={{ width: "100%" }}
-      >
-        <Button
-          variant="outlined"
-          label={`Date du rêve : ${formatDate(value)}`}
-          onPress={() => setOpen(true)}
-        />
-      </Host>
+      <View style={styles.row}>
+        <Text style={[skiaStyles.label, { color: theme.text }]}>Date du rêve</Text>
+        <SkiaButton label={formatDate(value)} icon="calendar-blank-outline" onPress={() => setOpen(true)} />
+      </View>
       {open && (
         <DateTimePicker
           value={date}
@@ -72,6 +65,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: 8,
   },
-  label: { fontSize: 16 },
 });
