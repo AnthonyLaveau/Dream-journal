@@ -1,0 +1,6 @@
+{
+  "name": "Skia — Journal de rêves",
+  "description": "Journal de rêves nocturne et lumineux avec filtres avancés, suivi de clarté et statistiques.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
