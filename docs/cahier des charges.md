@@ -16,22 +16,22 @@ Le périmètre évalué comprend le stockage relationnel SQLite, la modification
 | [Maquettes Stitch](maquette/maquette%20Stitch/) | Exports HTML des écrans **Nouveau rêve**, **Journal**, **Journal avec filtres** et **Statistiques**, en versions claire et sombre. |
 | [Prototype Google AI Studio](maquette/maquette%20avec%20Gstudio/) | Prototype interactif qui précise les parcours entre les écrans, la lecture d’un rêve, la jauge de clarté à deux poignées et l’animation du ciel. Les variantes HTML sont dans le [dossier design](maquette/maquette%20avec%20Gstudio/design/). |
 
-L’interface reprend la direction visuelle **Skia** des maquettes. Les titres utilisent Newsreader, le texte courant Lato et les chiffres Spline Sans Mono. Les cartes et le panneau de filtres se détachent d’un ciel animé où les nuages dérivent et les étoiles scintillent. Le thème suit le système au premier lancement et l’application mémorise le choix manuel de l’utilisateur.
+L’interface reprend la direction visuelle des maquettes Stitch et du prototype Google AI Studio. Les titres utilisent Newsreader, le texte courant Lato et les chiffres Spline Sans Mono. Les cartes et le panneau de filtres se détachent d’un ciel animé où les nuages dérivent et les étoiles scintillent. Le thème suit le système au premier lancement et l’application mémorise le choix manuel de l’utilisateur.
 
 ## 2. État du projet
 
-| Partie | État observé dans le projet | Travail restant |
-| --- | --- | --- |
-| Navigation | Expo Router fournit les onglets **Nouveau rêve**, **Journal** et **Statistiques**. Le Journal affiche le récit complet au toucher d’une carte et ouvre la modification via le crayon sur la route dynamique `/dream/[id]`. | Vérifier les allers-retours sur appareil réel. |
-| Formulaire | `DreamForm` sert à la création et à la modification, avec les valeurs du rêve préremplies en modification. | Vérifier l’enregistrement de chaque champ sur appareil réel. |
-| Journal | `DreamList` affiche un extrait du récit, la date, le type et les tags. Le Journal propose la recherche, les filtres, le rafraîchissement manuel et les actions de modification et de suppression. | Vérifier le rechargement de la liste et des tags après modification ou suppression. |
-| Stockage | Le layout racine initialise `journal.db` et appelle les migrations. La création et le Journal utilisent le repository SQLite. | Vérifier la persistance sur appareil réel. |
-| Repository | Le repository assure la création, la lecture, la modification, la suppression, la recherche et la liste des tags utilisés. | Vérifier les opérations du Journal dans Expo Go. |
-| Interface | Les écrans reprennent les maquettes Stitch et le prototype Google AI Studio. L’interface propose deux thèmes, un ciel animé et des sélecteurs de date adaptés au mobile et au web. | Vérifier les parcours dans les deux thèmes sur appareil réel. |
-| Statistiques | L’onglet affiche les indicateurs calculés à partir des rêves enregistrés dans SQLite. Les graphiques s’animent quand la période change. | Vérifier les transitions et les résultats des trois périodes sur appareil réel. |
-| Documentation | Le `README.md` est encore celui du modèle Expo. | Rédiger le rapport technique et y intégrer les captures du projet. |
+| Partie | État observé dans le projet |
+| --- | --- |
+| Navigation | Expo Router fournit les onglets **Nouveau rêve**, **Journal** et **Statistiques**. Toucher une carte du Journal ou son crayon ouvre la route de modification `/dream/[id]`. |
+| Formulaire | `DreamForm` sert à la création et à la modification, avec les valeurs du rêve préremplies en modification. |
+| Journal | `DreamList` affiche un extrait du récit, la date, le type et les tags. Le Journal propose la recherche, les filtres, le rafraîchissement manuel et les actions de modification et de suppression. |
+| Stockage | Le layout racine initialise `journal.db` et appelle les migrations. La création et le Journal utilisent le repository SQLite. La persistance après relance a été vérifiée sur téléphone. |
+| Repository | Le repository assure la création, la lecture, la modification, la suppression, la recherche et la liste des tags utilisés. |
+| Interface | Les écrans reprennent les maquettes Stitch et le prototype Google AI Studio. L’interface propose deux thèmes, un ciel animé et des sélecteurs de date adaptés au mobile et au web. |
+| Statistiques | L’onglet affiche les indicateurs calculés à partir des rêves enregistrés dans SQLite. Les graphiques s’animent quand la période change. |
+| Documentation | Le `README.md` présente le lancement, l’architecture, les fonctionnalités, les bonus et les captures. |
 
-Les contrôles `npx tsc --noEmit` et `npx expo lint` passent sur le socle. Le contrôle TypeScript cible `src/` et les déclarations générées par Expo. Le lint s’appuie sur la configuration ESLint d’Expo à la racine du projet.
+Les contrôles `npx tsc --noEmit` et `npx expo lint` passent sur le projet. Le contrôle TypeScript cible `src/` et les déclarations générées par Expo. Le lint s’appuie sur la configuration ESLint d’Expo à la racine du projet. Les essais réalisés sont recensés dans les [vérifications du README](../README.md#vérifications).
 
 ## 3. Données et règles de saisie
 
@@ -58,14 +58,14 @@ Les éléments vides et les doublons sont écartés dans les listes de saisie. L
 
 ### F02 — Ouvrir et modifier un rêve
 
-- Au toucher d’une entrée du Journal, afficher le récit complet. Le crayon **Modifier** de la carte et le bouton **Modifier** de la fenêtre de lecture ouvrent la route dynamique `/dream/[id]`, qui charge le rêve par son identifiant via `getDream`. Utiliser le pictogramme `pencil-outline` de MaterialCommunityIcons.
+- Toucher une carte du Journal ou son crayon ouvre la route dynamique `/dream/[id]`, qui charge le rêve par son identifiant via `getDream`.
 - Réutiliser `DreamForm` avec les valeurs converties par `dreamToInput`. Préremplir le récit, la date, le type, la tonalité, la clarté, les personnages et les tags.
 - Enregistrer via `updateDream`, puis revenir au Journal. Le récit, les tags ajoutés ou retirés et les autres modifications doivent être pris en compte dès le retour. Les données de recherche sont actualisées avec le rêve.
 - Afficher un message si le rêve est introuvable ou si son chargement échoue. En cas d’échec de l’enregistrement, garder le formulaire accessible et afficher un retour d’erreur.
 
 ### F03 — Supprimer un rêve
 
-- Dans le Journal et dans l’écran de modification, proposer une corbeille avec le pictogramme `delete` d’AntDesign.
+- Dans le Journal, proposer une corbeille avec le pictogramme `delete` d’AntDesign. Dans l’écran de modification, afficher le bouton **Supprimer** avec le même pictogramme.
 - Au toucher de la corbeille, afficher une fenêtre de confirmation utilisable sur mobile et sur le web. Présenter un extrait du récit et les actions **Annuler** et **Supprimer**. Seule la confirmation déclenche la suppression.
 - Après confirmation, supprimer le rêve via `deleteDream`, puis revenir au Journal. Le rêve et ses liaisons avec les tags disparaissent. Les tags liés à d’autres rêves restent disponibles.
 
@@ -73,9 +73,9 @@ Les éléments vides et les doublons sont écartés dans les listes de saisie. L
 
 - Placer une barre de recherche au-dessus de la liste. Actualiser les résultats à chaque frappe et à chaque modification d’un filtre.
 - Rechercher dans le récit, les personnages et les tags, indépendamment de la casse et des accents. Tous les mots saisis doivent être présents dans l’ensemble de ces champs. Une recherche « lycee » doit trouver un rêve contenant « lycée ».
-- Ouvrir depuis le bouton **Filtres** un panneau latéral avec le **type**, la **tonalité** et la **clarté**. Les sélecteurs de type et de tonalité proposent une option qui affiche toutes les valeurs.
+- Ouvrir depuis le bouton **Filtres** un panneau latéral avec le type, la tonalité, le tag et la clarté. Le type, la tonalité et le tag ont chacun un `Picker` à choix unique. L’option **Tous** désactive le critère correspondant.
 - Dans le panneau, permettre de définir une clarté minimale et maximale sur une jauge à deux poignées et cinq crans. Les deux bornes sont inclusives et le minimum reste inférieur ou égal au maximum. La plage de 1 à 5 correspond à toutes les valeurs.
-- Afficher le filtre de **tag** dans une ligne repliable du panneau. L’alimenter via `listTags` avec une option **Tous** et les tags associés à au moins un rêve, par ordre alphabétique, indépendamment des résultats affichés.
+- Alimenter le sélecteur de tag via `listTags` avec les tags associés à au moins un rêve, par ordre alphabétique, indépendamment des résultats affichés.
 - Combiner la recherche et tous les filtres actifs par un **ET logique**. Si aucun rêve ne correspond, afficher **0 résultat** et proposer **Réinitialiser la recherche**. Cette action efface le texte, réinitialise tous les filtres et recharge le Journal complet.
 
 ## 5. Exigences techniques et qualité
@@ -93,8 +93,6 @@ Les éléments vides et les doublons sont écartés dans les listes de saisie. L
 
 Le projet utilise **React Native SVG** (`react-native-svg`) pour dessiner le ciel, les pictogrammes et les graphiques. **React Native Reanimated** (`react-native-reanimated`) anime les nuages, les étoiles et les transitions des graphiques dans l’onglet **Statistiques**. Pendant la lecture SQLite, les graphiques de la dernière période chargée restent visibles. Le tracé se met à jour par un fondu et les barres et l’anneau évoluent progressivement.
 
-**React Native Skia** (`@shopify/react-native-skia`) est une bibliothèque de rendu 2D pour React Native qui prend en charge les formes, les tracés et leur animation avec Reanimated. Son intégration est envisagée pour faire évoluer le rendu du ciel et des graphiques. Les références techniques sont la [documentation Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/sdk/skia/) et le [guide de Shopify](https://shopify.engineering/getting-started-with-react-native-skia).
-
 ### Schéma de la base
 
 | Table | Rôle et contraintes |
@@ -110,12 +108,12 @@ Le projet utilise **React Native SVG** (`react-native-svg`) pour dessiner le cie
 | F01 | À partir d’une base neuve, saisir un rêve valide, ouvrir le Journal, fermer l’application puis la relancer. | Le rêve s’affiche immédiatement et reste présent après la relance. |
 | F01 | Tenter d’enregistrer un récit vide ou un rêve avec moins de deux tags distincts. | Un message indique le champ à corriger et aucun rêve n’est créé. |
 | F01 | Créer deux rêves avec deux tags chacun, dont « Vol » sur l’un et « VOL » sur l’autre. Vérifier la base. | Un seul tag normalisé `vol` est relié aux deux rêves. |
-| F02 | Ouvrir un rêve depuis le Journal. Changer sa date et son récit, ajouter un tag et en retirer un autre. | Tous les champs s’ouvrent préremplis. Au retour, le Journal et la recherche reflètent les nouvelles valeurs. |
+| F02 | Toucher la carte d’un rêve dans le Journal. Changer sa date et son récit, ajouter un tag et en retirer un autre. | Le formulaire s’ouvre directement avec tous les champs préremplis. Au retour, le Journal et la recherche reflètent les nouvelles valeurs. |
 | F03 | Appuyer sur la corbeille depuis le Journal, annuler, puis recommencer et confirmer depuis l’écran de modification. | La fenêtre identifie le rêve. L’annulation le conserve. Après confirmation, le rêve et ses liaisons sont supprimés. |
 | F04 | Saisir tour à tour un terme propre au récit, à un personnage et à un tag. Tester « LYCEE » pour « lycée », puis une recherche de deux mots. | Chaque champ peut fournir un résultat. La casse et les accents sont ignorés et les deux mots doivent correspondre. |
-| F04 | Ouvrir le panneau, combiner type et tonalité, puis régler la jauge de 2 à 4 en gardant un mot-clé et un tag actifs. | Les critères se combinent à chaque changement. Les rêves de clarté 2 et 4 sont inclus s’ils correspondent aux autres critères. |
+| F04 | Ouvrir le panneau, combiner type, tonalité et tag avec un mot-clé et une clarté de 2 à 4, puis choisir **Tous** dans un seul sélecteur. | Les critères se combinent à chaque changement et les bornes de clarté sont incluses. **Tous** désactive le critère correspondant. |
 | F04 | Saisir une recherche sans correspondance, puis choisir **Réinitialiser la recherche**. | Le Journal affiche **0 résultat**. La réinitialisation vide la barre, remet les sélecteurs à leur valeur par défaut et rétablit la plage de 1 à 5. |
-| F04 | Retirer d’un rêve un tag qui n’est utilisé par aucun autre rêve, puis rouvrir le sélecteur. | Le tag n’est plus proposé. Les tags encore utilisés restent disponibles. |
+| F04 | Sélectionner un tag puis supprimer le dernier rêve qui le porte. | Le tag disparaît du sélecteur. Le filtre de tag revient sur **Tous**. |
 | Qualité | Relire les écrans et le repository. Exécuter le lint et le contrôle TypeScript. Parcourir les fonctions obligatoires sur appareil réel en modes clair et sombre et vérifier la confirmation sur le web. | Le SQL est isolé dans la couche de données. Les commandes réussissent et les parcours restent utilisables. |
 
 ## 7. Livrables et modalités de rendu
@@ -124,7 +122,7 @@ Le projet utilise **React Native SVG** (`react-native-svg`) pour dessiner le cie
 - **Rapport technique** dans le `README.md` à la racine. Il présente les prérequis, les commandes de lancement, l’organisation du code, le schéma SQLite, les fonctionnalités réalisées, les choix et leurs justifications, les difficultés rencontrées et les bonus réalisés.
 - **Captures d’écran** dans `docs/captures/`, intégrées au README. Elles montrent le formulaire, le Journal, les filtres, la modification, la suppression, les deux thèmes et chaque bonus réalisé.
 - **Envoi par e-mail** à `julien.couraud@reseau-cd.net`, avec pour objet `[B2DEV - DevMobile] NOM Prénom` et le lien du dépôt dans le message.
-- **Date limite** à confirmer auprès de l’enseignant. Le champ est vide dans la consigne.
+- **Date limite** le dimanche 20 décembre 2026 à 23 h 59. Les corrections ont lieu le lundi matin.
 
 ## 8. Barème
 
@@ -143,7 +141,7 @@ Les fonctionnalités impossibles à tester à cause d’un échec du lancement n
 
 ## 9. Bonus et pistes d’évolution
 
-Le projet comprend deux bonus à présenter dans le README. Les **Statistiques** couvrent les 30 derniers jours, les 60 derniers jours ou tout l’historique. Elles affichent la clarté moyenne et son évolution, les répartitions par type et tonalité, les tags fréquents et la fréquence mensuelle des rêves lucides. Le bonus **Interface et ergonomie** s’appuie sur les maquettes, la fenêtre de lecture et les retours visuels.
+Le projet comprend deux bonus à présenter dans le README. Les **Statistiques** couvrent les 30 derniers jours, les 60 derniers jours ou tout l’historique. Elles affichent la clarté moyenne et son évolution, les répartitions par type et tonalité, les tags fréquents et la fréquence mensuelle des rêves lucides. Le bonus **Interface et ergonomie** s’appuie sur les maquettes, les cartes du Journal, les deux thèmes et les retours visuels.
 
 | Bonus proposé | Résultat attendu si retenu |
 | --- | --- |

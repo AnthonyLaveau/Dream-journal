@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { SkiaButton } from "@/components/Skia";
+import { AppButton } from "@/components/JournalUI";
 import { SkyBackground } from "@/components/SkyBackground";
 import { Fonts } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
@@ -32,7 +32,7 @@ export function Screen({
           <View style={styles.brandRow}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Skia, ouvrir le Journal"
+              accessibilityLabel="Dream Journal, ouvrir le Journal"
               onPress={() => router.navigate("/journal")}
               style={styles.brand}
             >
@@ -46,7 +46,7 @@ export function Screen({
                 Dream Journal
               </Text>
             </Pressable>
-            <SkiaButton
+            <AppButton
               label={
                 theme.scheme === "dark"
                   ? "Passer au thème clair"

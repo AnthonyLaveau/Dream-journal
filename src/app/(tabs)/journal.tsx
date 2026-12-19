@@ -6,11 +6,10 @@ import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
-import { DreamDetailModal } from "@/components/DreamDetailModal";
 import DreamFilters from "@/components/DreamFilters";
 import DreamList from "@/components/DreamList";
 import { Screen } from "@/components/Screen";
-import { Panel, SkiaButton, skiaStyles } from "@/components/Skia";
+import { Panel, AppButton, sharedStyles } from "@/components/JournalUI";
 import {
   countDreams,
   deleteDream,
@@ -34,7 +33,6 @@ export default function JournalScreen() {
   const [filters, setFilters] = useState<Filters>({});
   const [tags, setTags] = useState<{ items: Tag[]; total?: number; failedAt?: number }>({ items: [] });
   const [search, setSearch] = useState<SearchResult>();
-  const [selectedDream, setSelectedDream] = useState<Dream>();
   const [refreshVersion, setRefreshVersion] = useState(0);
 
   function refresh() {
@@ -45,18 +43,19 @@ export default function JournalScreen() {
     setFilters({});
   }
 
-  function filterByTag(tag: Tag) {
-    setFilters((current) => ({ ...current, tagId: current.tagId === tag.id ? undefined : tag.id }));
+  function toggleTag(tag: Tag) {
+    setFilters((current) => ({
+      ...current,
+      tagId: current.tagId === tag.id ? undefined : tag.id,
+    }));
   }
 
   function editDream(dream: Dream) {
-    setSelectedDream(undefined);
     router.push({ pathname: "/dream/[id]", params: { id: dream.id } });
   }
 
   async function removeDream(dream: Dream) {
     await deleteDream(db, dream.id);
-    setSelectedDream((current) => current?.id === dream.id ? undefined : current);
     refresh();
   }
 
@@ -120,8 +119,6 @@ export default function JournalScreen() {
     filters.query?.trim() ||
     filters.type ||
     filters.tone ||
-    filters.types?.length ||
-    filters.tones?.length ||
     filters.tagId ||
     filters.minClarity !== undefined ||
     filters.maxClarity !== undefined
@@ -135,16 +132,16 @@ export default function JournalScreen() {
     />
   ) : (
     <Panel style={styles.empty}>
-      <Text accessibilityLiveRegion="polite" style={[skiaStyles.sectionTitle, { color: theme.text, textAlign: "center" }]}>
+      <Text accessibilityLiveRegion="polite" style={[sharedStyles.sectionTitle, { color: theme.text, textAlign: "center" }]}>
         {current.dreams === null
           ? "Impossible de charger le Journal."
           : hasFilters ? "0 résultat" : "Aucun rêve pour le moment."}
       </Text>
       {(current.dreams === null || hasFilters) && (
-        <SkiaButton label={current.dreams === null ? "Réessayer" : "Réinitialiser la recherche"} icon="restart" onPress={current.dreams === null ? refresh : resetFilters} />
+        <AppButton label={current.dreams === null ? "Réessayer" : "Réinitialiser la recherche"} icon="restart" onPress={current.dreams === null ? refresh : resetFilters} />
       )}
       {current.dreams?.length === 0 && !hasFilters && (
-        <SkiaButton label="Nouveau rêve" icon="plus" variant="primary" onPress={() => router.navigate("/")} />
+        <AppButton label="Nouveau rêve" icon="plus" variant="primary" onPress={() => router.navigate("/")} />
       )}
     </Panel>
   );
@@ -163,7 +160,7 @@ export default function JournalScreen() {
               onReset={hasFilters ? resetFilters : undefined}
             />
             {tags.failedAt === refreshVersion && (
-              <Text style={[skiaStyles.body, { color: theme.error }]}>
+              <Text style={[sharedStyles.body, { color: theme.error }]}>
                 Impossible de charger les tags. Rafraîchis le Journal pour réessayer.
               </Text>
             )}
@@ -171,23 +168,13 @@ export default function JournalScreen() {
         }
         dreams={current?.dreams ?? []}
         activeTagId={filters.tagId}
-        onReadDream={setSelectedDream}
         onPressDream={editDream}
         onDeleteDream={removeDream}
-        onTagPress={filterByTag}
+        onTagPress={toggleTag}
         refreshing={refreshing}
         onRefresh={refresh}
         emptyContent={emptyContent}
       />
-      {selectedDream && (
-        <DreamDetailModal
-          dream={selectedDream}
-          onClose={() => setSelectedDream(undefined)}
-          onEdit={() => editDream(selectedDream)}
-          onDelete={() => removeDream(selectedDream)}
-          onTagPress={(tag) => { filterByTag(tag); setSelectedDream(undefined); }}
-        />
-      )}
     </Screen>
   );
 }

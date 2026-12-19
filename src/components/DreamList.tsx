@@ -1,10 +1,10 @@
-// Cartes du Journal avec lecture, tags interactifs, modification et suppression.
+// Cartes du Journal avec tags interactifs, modification et suppression.
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import type { ReactElement } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 
 import DeleteDreamButton from "@/components/DeleteDreamButton";
-import { Chip, Panel, skiaStyles } from "@/components/Skia";
+import { Chip, Panel, sharedStyles } from "@/components/JournalUI";
 import { useTheme } from "@/hooks/use-theme";
 import { formatDate } from "@/lib/text";
 import { DREAM_TYPE_LABELS, type Dream, type Tag } from "@/types/dream";
@@ -16,7 +16,6 @@ type Props = {
   activeTagId?: string;
   refreshing: boolean;
   onRefresh: () => void;
-  onReadDream: (dream: Dream) => void;
   onPressDream: (dream: Dream) => void;
   onDeleteDream: (dream: Dream) => Promise<void>;
   onTagPress: (tag: Tag) => void;
@@ -24,7 +23,7 @@ type Props = {
 
 export default function DreamList({
   dreams, header, emptyContent, activeTagId, refreshing, onRefresh,
-  onReadDream, onPressDream, onDeleteDream, onTagPress,
+  onPressDream, onDeleteDream, onTagPress,
 }: Props) {
   const theme = useTheme();
   const columns = useWindowDimensions().width >= 730 ? 2 : 1;
@@ -45,23 +44,28 @@ export default function DreamList({
         <Panel style={styles.card}>
           <Pressable
             accessibilityRole="button"
-            accessibilityHint="Ouvre le récit complet"
-            onPress={() => onReadDream(item)}
+            accessibilityHint="Ouvre le formulaire de modification"
+            onPress={() => onPressDream(item)}
             style={({ pressed }) => [styles.story, { opacity: pressed ? 0.7 : 1 }]}
           >
             <View style={styles.metadata}>
-              <View style={skiaStyles.wrap}>
-                <Text style={[skiaStyles.mono, { color: theme.textSecondary }]}>{formatDate(item.dreamDate)}</Text>
+              <View style={sharedStyles.wrap}>
+                <Text style={[sharedStyles.mono, { color: theme.textSecondary }]}>{formatDate(item.dreamDate)}</Text>
                 <Chip type={item.type} label={DREAM_TYPE_LABELS[item.type]} />
               </View>
-              <Text style={[skiaStyles.mono, { color: theme.accent }]}>Clarté {item.clarity}/5</Text>
+              <Text style={[sharedStyles.mono, { color: theme.accent }]}>Clarté {item.clarity}/5</Text>
             </View>
-            <Text numberOfLines={2} style={[skiaStyles.body, { color: theme.text }]}>{item.text}</Text>
+            <Text numberOfLines={2} style={[sharedStyles.body, { color: theme.text }]}>{item.text}</Text>
           </Pressable>
           <View style={styles.footer}>
-            <View style={[skiaStyles.wrap, styles.tags]}>
+            <View style={[sharedStyles.wrap, styles.tags]}>
               {item.tags.map((tag) => (
-                <Chip key={tag.id} label={`#${tag.label}`} selected={activeTagId === tag.id} onPress={() => onTagPress(tag)} />
+                <Chip
+                  key={tag.id}
+                  label={`#${tag.label}`}
+                  selected={activeTagId === tag.id}
+                  onPress={() => onTagPress(tag)}
+                />
               ))}
             </View>
             <View style={styles.actions}>

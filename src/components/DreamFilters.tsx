@@ -1,4 +1,5 @@
 // Recherche du Journal et panneau latéral à filtres combinables.
+import { Host, Picker } from "@expo/ui";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useState } from "react";
 import {
@@ -14,7 +15,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { ClarityRange } from "@/components/ClarityRange";
-import { Chip, PageHeading, SkiaButton, skiaStyles } from "@/components/Skia";
+import { Chip, PageHeading, AppButton, sharedStyles } from "@/components/JournalUI";
 import { Fonts } from "@/constants/theme";
 import type { DreamFilters as Filters } from "@/data/dream-repository";
 import { useTheme } from "@/hooks/use-theme";
@@ -42,81 +43,38 @@ const drawerTypes = [
   "cauchemar",
 ] as const satisfies readonly DreamType[];
 
-function toggle<T>(values: T[], item: T): T[] {
-  return values.includes(item)
-    ? values.filter((value) => value !== item)
-    : [...values, item];
-}
+const typeOptions = drawerTypes.map((value) => ({ value, label: DREAM_TYPE_LABELS[value] }));
+const toneOptions = TONES.map((value) => ({ value, label: TONE_LABELS[value] }));
 
-/** Pastilles sobres et sélection bleue des groupes du panneau. */
-function FilterGroup<T extends string>({
+/** Sélecteur à choix unique dont la valeur vide désactive le critère. */
+function FilterPicker<T extends string>({
   title,
   options,
-  labels,
-  selected,
+  value,
   onChange,
 }: {
   title: string;
-  options: readonly T[];
-  labels: Record<T, string>;
-  selected: T[];
-  onChange: (items: T[]) => void;
+  options: { value: T; label: string }[];
+  value?: T;
+  onChange: (value: T | undefined) => void;
 }) {
   const theme = useTheme();
-  const dark = theme.scheme === "dark";
-  const accent = dark ? theme.accent : "#4D60C8";
-  const outline = dark ? "#45464F" : "#C5C6D0";
+
   return (
     <View style={styles.group}>
-      <View style={styles.between}>
-        <Text style={[skiaStyles.label, { color: theme.text }]}>{title}</Text>
-        {selected.length > 0 && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${title}, effacer la sélection et afficher tous les résultats`}
-            onPress={() => onChange([])}
-            style={styles.textAction}
-          >
-            <Text style={[styles.smallAction, { color: theme.accent }]}>
-              Effacer
-            </Text>
-          </Pressable>
-        )}
-      </View>
-      <View style={styles.pills}>
-        {options.map((option) => {
-          const active = selected.includes(option);
-          return (
-            <Pressable
-              key={option}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              onPress={() => onChange(toggle(selected, option))}
-              style={({ pressed }) => [
-                styles.pill,
-                {
-                  borderColor: active ? accent : outline,
-                  backgroundColor: active
-                    ? accent
-                    : dark
-                      ? "#1F1F23"
-                      : "#F2F0F6",
-                  opacity: pressed ? 0.72 : 1,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.pillLabel,
-                  { color: active ? theme.onPrimary : theme.textSecondary },
-                ]}
-              >
-                {labels[option]}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <Text style={[sharedStyles.label, { color: theme.text }]}>{title}</Text>
+      <Host matchContents={{ vertical: true }} colorScheme={theme.scheme} style={styles.pickerHost}>
+        <Picker<T | "">
+          accessibilityLabel={title}
+          selectedValue={value ?? ""}
+          onValueChange={(selected) => onChange(selected === "" ? undefined : selected)}
+        >
+          <Picker.Item label="Tous" value="" />
+          {options.map((option) => (
+            <Picker.Item key={option.value} label={option.label} value={option.value} />
+          ))}
+        </Picker>
+      </Host>
     </View>
   );
 }
@@ -131,15 +89,14 @@ export default function DreamFilters({
 }: Props) {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
-  const [tagsOpen, setTagsOpen] = useState(false);
-  const types = value.types ?? [];
-  const tones = value.tones ?? [];
-  const activeTag = tags.find((tag) => tag.id === value.tagId);
+  const { type, tone, tagId } = value;
+  const activeTag = tags.find((tag) => tag.id === tagId);
+  const tagOptions = tags.map((tag) => ({ value: tag.id, label: `#${tag.label}` }));
   const min = value.minClarity ?? 1;
   const max = value.maxClarity ?? 5;
   const clarityActive = min !== 1 || max !== 5;
   const filterCount =
-    types.length + tones.length + Number(!!value.tagId) + Number(clarityActive);
+    Number(!!type) + Number(!!tone) + Number(!!tagId) + Number(clarityActive);
   const resultLabel =
     resultCount === undefined
       ? undefined
@@ -153,12 +110,9 @@ export default function DreamFilters({
   const dark = theme.scheme === "dark";
   const drawerBorder = dark ? "#FFFFFF26" : "#FFFFFF";
   const separator = dark ? "#FFFFFF26" : "#C5C6D099";
-  const changeTypes = (values: typeof types) => onChange({ types: values });
-  const changeTones = (values: typeof tones) => onChange({ tones: values });
 
   function closeDrawer() {
     setOpen(false);
-    setTagsOpen(false);
   }
 
   return (
@@ -167,8 +121,8 @@ export default function DreamFilters({
         title="Journal"
         subtitle={countLabel}
         action={
-          <View style={skiaStyles.wrap}>
-            <SkiaButton
+          <View style={sharedStyles.wrap}>
+            <AppButton
               label="Réinitialiser la recherche et les filtres"
               icon="restart"
               iconOnly
@@ -198,7 +152,7 @@ export default function DreamFilters({
                 color={theme.text}
                 size={19}
               />
-              <Text style={[skiaStyles.label, { color: theme.text }]}>
+              <Text style={[sharedStyles.label, { color: theme.text }]}>
                 Filtres
               </Text>
               {filterCount > 0 && (
@@ -237,7 +191,7 @@ export default function DreamFilters({
           onChangeText={(query) => onChange({ query })}
           autoCapitalize="none"
           returnKeyType="search"
-          style={[styles.searchInput, skiaStyles.body, { color: theme.text }]}
+          style={[styles.searchInput, sharedStyles.body, { color: theme.text }]}
         />
         {!!value.query && (
           <Pressable
@@ -255,21 +209,19 @@ export default function DreamFilters({
         )}
       </View>
       {filterCount > 0 && (
-        <View style={skiaStyles.wrap}>
-          {types.map((type) => (
+        <View style={sharedStyles.wrap}>
+          {type && (
             <Chip
-              key={type}
               label={DREAM_TYPE_LABELS[type]}
-              onRemove={() => changeTypes(toggle(types, type))}
+              onRemove={() => onChange({ type: undefined })}
             />
-          ))}
-          {tones.map((tone) => (
+          )}
+          {tone && (
             <Chip
-              key={tone}
               label={TONE_LABELS[tone]}
-              onRemove={() => changeTones(toggle(tones, tone))}
+              onRemove={() => onChange({ tone: undefined })}
             />
-          ))}
+          )}
           {activeTag && (
             <Chip
               label={`#${activeTag.label}`}
@@ -325,7 +277,7 @@ export default function DreamFilters({
                 </Text>
                 <Text
                   accessibilityLiveRegion="polite"
-                  style={[skiaStyles.mono, { color: theme.textSecondary }]}
+                  style={[sharedStyles.mono, { color: theme.textSecondary }]}
                 >
                   {resultLabel ?? "Recherche…"}
                 </Text>
@@ -352,19 +304,23 @@ export default function DreamFilters({
               contentContainerStyle={styles.drawerBody}
               keyboardShouldPersistTaps="handled"
             >
-              <FilterGroup
+              <FilterPicker
                 title="Type de rêve"
-                options={drawerTypes}
-                labels={DREAM_TYPE_LABELS}
-                selected={types}
-                onChange={changeTypes}
+                options={typeOptions}
+                value={type}
+                onChange={(type) => onChange({ type })}
               />
-              <FilterGroup
+              <FilterPicker
                 title="Tonalité"
-                options={TONES}
-                labels={TONE_LABELS}
-                selected={tones}
-                onChange={changeTones}
+                options={toneOptions}
+                value={tone}
+                onChange={(tone) => onChange({ tone })}
+              />
+              <FilterPicker
+                title="Tag"
+                options={tagOptions}
+                value={activeTag?.id}
+                onChange={(tagId) => onChange({ tagId })}
               />
               <ClarityRange
                 min={min}
@@ -377,88 +333,17 @@ export default function DreamFilters({
                 }
               />
 
-              <View style={[styles.tags, { borderTopColor: separator }]}>
-                <View style={styles.between}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityState={{ expanded: tagsOpen }}
-                    accessibilityLabel="Filtrer par tag"
-                    onPress={() => setTagsOpen((previous) => !previous)}
-                    style={styles.tagToggle}
-                  >
-                    <Text
-                      style={[skiaStyles.label, { color: theme.textSecondary }]}
-                    >
-                      {activeTag ? "Tag actif : " : "Tag : "}
-                      <Text style={{ color: theme.text }}>
-                        {activeTag ? `#${activeTag.label}` : "Tous"}
-                      </Text>
-                    </Text>
-                    <MaterialCommunityIcons
-                      name={tagsOpen ? "chevron-up" : "chevron-down"}
-                      color={theme.textSecondary}
-                      size={18}
-                    />
-                  </Pressable>
-                  {activeTag && (
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={() => onChange({ tagId: undefined })}
-                      style={styles.textAction}
-                    >
-                      <Text
-                        style={[styles.smallAction, { color: theme.accent }]}
-                      >
-                        Retirer
-                      </Text>
-                    </Pressable>
-                  )}
-                </View>
-                {tagsOpen && (
-                  <View style={skiaStyles.wrap}>
-                    <Chip
-                      label="Tous"
-                      selected={!value.tagId}
-                      onPress={() => {
-                        onChange({ tagId: undefined });
-                        setTagsOpen(false);
-                      }}
-                    />
-                    {tags.map((tag) => (
-                      <Chip
-                        key={tag.id}
-                        label={`#${tag.label}`}
-                        selected={value.tagId === tag.id}
-                        onPress={() => {
-                          onChange({ tagId: tag.id });
-                          setTagsOpen(false);
-                        }}
-                      />
-                    ))}
-                    {tags.length === 0 && (
-                      <Text
-                        style={[
-                          skiaStyles.mono,
-                          { color: theme.textSecondary },
-                        ]}
-                      >
-                        Aucun tag utilisé.
-                      </Text>
-                    )}
-                  </View>
-                )}
-              </View>
             </ScrollView>
 
             <View style={[styles.footer, { borderTopColor: separator }]}>
-              <SkiaButton
+              <AppButton
                 label="Réinitialiser"
                 onPress={() => onReset?.()}
                 disabled={!onReset}
                 style={[styles.footerButton, { borderColor: separator }]}
               />
-              <SkiaButton
-                label="Appliquer"
+              <AppButton
+                label="Terminé"
                 variant="primary"
                 onPress={closeDrawer}
                 style={styles.footerButton}
@@ -536,31 +421,7 @@ const styles = StyleSheet.create({
   },
   drawerBody: { flexGrow: 1, paddingTop: 6, paddingBottom: 12, gap: 22 },
   group: { gap: 7 },
-  pills: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: 7,
-  },
-  pill: {
-    minHeight: 36,
-    justifyContent: "center",
-    paddingHorizontal: 13,
-    paddingVertical: 6,
-    borderWidth: 1,
-    borderRadius: 22,
-  },
-  pillLabel: { fontFamily: Fonts.bold, fontSize: 12 },
-  textAction: { paddingVertical: 6 },
-  smallAction: { fontFamily: Fonts.bold, fontSize: 12 },
-  tags: { borderTopWidth: 1, paddingTop: 4, gap: 4 },
-  tagToggle: {
-    flexDirection: "row",
-    flexShrink: 1,
-    alignItems: "center",
-    gap: 6,
-    minHeight: 40,
-  },
+  pickerHost: { width: "100%" },
   footer: {
     flexDirection: "row",
     flexWrap: "wrap",

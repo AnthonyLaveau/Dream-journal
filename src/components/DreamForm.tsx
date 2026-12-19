@@ -1,9 +1,9 @@
 // Formulaire partagé entre la création et la modification d’un rêve.
 import { useRef, useState, type ReactNode } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
 
 import { DateField } from "@/components/DateField";
-import { Chip, PageHeading, Panel, SkiaButton, skiaStyles } from "@/components/Skia";
+import { Chip, PageHeading, Panel, AppButton, sharedStyles } from "@/components/JournalUI";
 import { useTheme } from "@/hooks/use-theme";
 import { splitList } from "@/lib/text";
 import { DREAM_TYPE_LABELS, DREAM_TYPES, emptyDreamInput, TONE_LABELS, TONES, type DreamInput } from "@/types/dream";
@@ -13,13 +13,14 @@ type Props = {
   submitLabel?: string;
   onSubmit: (input: DreamInput) => Promise<void>;
   onCancel?: () => void;
-  renderFooter?: (saving: boolean) => ReactNode;
+  renderTrailingAction?: (saving: boolean, style: StyleProp<ViewStyle>) => ReactNode;
 };
 
 export default function DreamForm({
-  initialValue, submitLabel = "Enregistrer le rêve", onSubmit, onCancel, renderFooter,
+  initialValue, submitLabel = "Enregistrer le rêve", onSubmit, onCancel, renderTrailingAction,
 }: Props) {
   const theme = useTheme();
+  const { width } = useWindowDimensions();
   const [values, setValues] = useState(() => initialValue ?? emptyDreamInput());
   const [characters, setCharacters] = useState(() => values.characters.join(", "));
   const [tags, setTags] = useState(() => values.tags.join(", "));
@@ -27,8 +28,11 @@ export default function DreamForm({
   const [saving, setSaving] = useState(false);
   const submitting = useRef(false);
   const tagLabels = splitList(tags);
-  const fieldStyle = [styles.input, skiaStyles.body, { color: theme.text, backgroundColor: theme.input, borderColor: theme.border }];
-  const labelStyle = [skiaStyles.label, { color: theme.text }];
+  const fieldStyle = [styles.input, sharedStyles.body, { color: theme.text, backgroundColor: theme.input, borderColor: theme.border }];
+  const labelStyle = [sharedStyles.label, { color: theme.text }];
+  const actionStyle = renderTrailingAction
+    ? [styles.editAction, width < 730 && styles.growAction]
+    : undefined;
 
   function setField<K extends keyof DreamInput>(key: K, value: DreamInput[K]) {
     setValues((current) => ({ ...current, [key]: value }));
@@ -104,9 +108,9 @@ export default function DreamForm({
               onChangeText={setTags}
               style={fieldStyle}
             />
-            <Text style={[skiaStyles.mono, { color: theme.textSecondary }]}>Au moins 2 tags, séparés par des virgules.</Text>
+            <Text style={[sharedStyles.mono, { color: theme.textSecondary }]}>Au moins 2 tags, séparés par des virgules.</Text>
             {tagLabels.length > 0 && (
-              <View style={skiaStyles.wrap}>
+              <View style={sharedStyles.wrap}>
                 {tagLabels.map((tag) => <Chip key={tag} label={`#${tag}`} />)}
               </View>
             )}
@@ -115,7 +119,7 @@ export default function DreamForm({
         <Panel style={styles.column}>
           <View style={styles.field}>
             <Text style={labelStyle}>Type de rêve</Text>
-            <View style={skiaStyles.wrap}>
+            <View style={sharedStyles.wrap}>
               {DREAM_TYPES.map((type) => (
                 <Chip key={type} label={DREAM_TYPE_LABELS[type]} type={type} selected={type === values.type} onPress={() => setField("type", type)} />
               ))}
@@ -123,7 +127,7 @@ export default function DreamForm({
           </View>
           <View style={styles.field}>
             <Text style={labelStyle}>Tonalité</Text>
-            <View style={skiaStyles.wrap}>
+            <View style={sharedStyles.wrap}>
               {TONES.map((tone) => (
                 <Chip key={tone} label={TONE_LABELS[tone]} selected={tone === values.tone} onPress={() => setField("tone", tone)} />
               ))}
@@ -132,26 +136,33 @@ export default function DreamForm({
           <View style={styles.field}>
             <View style={styles.row}>
               <Text style={labelStyle}>Clarté</Text>
-              <Text style={[skiaStyles.mono, { color: theme.accent }]}>{values.clarity} / 5</Text>
+              <Text style={[sharedStyles.mono, { color: theme.accent }]}>{values.clarity} / 5</Text>
             </View>
-            <View style={skiaStyles.wrap}>
+            <View style={sharedStyles.wrap}>
               {[1, 2, 3, 4, 5].map((level) => (
                 <Chip key={level} label={String(level)} selected={level === values.clarity} onPress={() => setField("clarity", level)} />
               ))}
             </View>
             <View style={styles.row}>
-              <Text style={[skiaStyles.mono, { color: theme.textSecondary }]}>Flou</Text>
-              <Text style={[skiaStyles.mono, { color: theme.textSecondary }]}>Très net</Text>
+              <Text style={[sharedStyles.mono, { color: theme.textSecondary }]}>Flou</Text>
+              <Text style={[sharedStyles.mono, { color: theme.textSecondary }]}>Très net</Text>
             </View>
           </View>
         </Panel>
       </View>
-      {error && <Text accessibilityRole="alert" style={[skiaStyles.label, { color: theme.error }]}>{error}</Text>}
-      <View style={[skiaStyles.wrap, styles.actions]}>
-        {onCancel && <SkiaButton label="Annuler" disabled={saving} onPress={onCancel} />}
-        <SkiaButton label={saving ? "Enregistrement…" : submitLabel} icon="check" variant="primary" disabled={saving} onPress={handleSubmit} />
+      {error && <Text accessibilityRole="alert" style={[sharedStyles.label, { color: theme.error }]}>{error}</Text>}
+      <View style={[sharedStyles.wrap, styles.actions, renderTrailingAction && styles.editActions]}>
+        {onCancel && <AppButton label="Annuler" disabled={saving} onPress={onCancel} style={actionStyle} />}
+        <AppButton
+          label={saving ? "Enregistrement…" : submitLabel}
+          icon="check"
+          variant="primary"
+          disabled={saving}
+          onPress={handleSubmit}
+          style={actionStyle}
+        />
+        {renderTrailingAction?.(saving, actionStyle)}
       </View>
-      {renderFooter?.(saving)}
     </ScrollView>
   );
 }
@@ -165,4 +176,7 @@ const styles = StyleSheet.create({
   story: { minHeight: 132, textAlignVertical: "top" },
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   actions: { justifyContent: "flex-end" },
+  editActions: { flexWrap: "nowrap", alignItems: "stretch", gap: 6 },
+  editAction: { flexShrink: 1, paddingHorizontal: 12, gap: 4 },
+  growAction: { flexGrow: 1 },
 });

@@ -1,4 +1,4 @@
-// Éléments visuels partagés par les écrans Skia.
+// Éléments visuels partagés par les écrans du journal.
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import type { ComponentProps, ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
@@ -43,7 +43,7 @@ export function Panel({ children, style }: { children: ReactNode; style?: StyleP
   return <View style={[styles.panel, { backgroundColor: theme.surface, borderColor: theme.border }, style]}>{children}</View>;
 }
 
-export function SkiaButton({
+export function AppButton({
   label, icon, variant = "glass", onPress, disabled = false, iconOnly = false, style,
 }: {
   label: string;
@@ -65,7 +65,7 @@ export function SkiaButton({
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.button,
+        sharedStyles.button,
         iconOnly && styles.iconOnly,
         { backgroundColor: primary ? theme.primary : theme.surface, borderColor: primary ? theme.primary : theme.border },
         style,
@@ -73,7 +73,7 @@ export function SkiaButton({
       ]}
     >
       {icon && <MaterialCommunityIcons name={icon} color={color} size={19} />}
-      {!iconOnly && <Text style={{ color, fontFamily: Fonts.bold, fontSize: 14 }}>{label}</Text>}
+      {!iconOnly && <Text style={[sharedStyles.buttonLabel, { color }]}>{label}</Text>}
     </Pressable>
   );
 }
@@ -114,12 +114,14 @@ export function Chip({
   );
 }
 
-export const skiaStyles = StyleSheet.create({
+export const sharedStyles = StyleSheet.create({
   wrap: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 7 },
   sectionTitle: { fontFamily: Fonts.display, fontSize: 23, lineHeight: 28 },
   label: { fontFamily: Fonts.bold, fontSize: 14 },
   body: { fontFamily: Fonts.body, fontSize: 15, lineHeight: 22 },
   mono: { fontFamily: Fonts.mono, fontSize: 12 },
+  button: { minHeight: 44, paddingHorizontal: 14, paddingVertical: 8, flexDirection: "row", gap: 7, alignItems: "center", justifyContent: "center", borderRadius: 24, borderWidth: 1 },
+  buttonLabel: { flexShrink: 1, textAlign: "center", fontFamily: Fonts.bold, fontSize: 14 },
 });
 
 const styles = StyleSheet.create({
@@ -127,7 +129,6 @@ const styles = StyleSheet.create({
   headingText: { flexGrow: 1, flexShrink: 1, gap: 2 },
   title: { fontFamily: Fonts.display, fontSize: 35, lineHeight: 42, letterSpacing: -0.5 },
   panel: { padding: 16, gap: 12, borderWidth: 1, borderRadius: 20 },
-  button: { minHeight: 44, paddingHorizontal: 14, paddingVertical: 8, flexDirection: "row", gap: 7, alignItems: "center", justifyContent: "center", borderRadius: 24, borderWidth: 1 },
   iconOnly: { width: 44, paddingHorizontal: 0 },
   chip: { minHeight: 26, minWidth: 0, maxWidth: "100%", paddingHorizontal: 10, paddingVertical: 3, borderRadius: 18, flexDirection: "row", gap: 5, alignItems: "center" },
   actionChip: { minHeight: 40, paddingVertical: 5 },

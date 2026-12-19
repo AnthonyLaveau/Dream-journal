@@ -126,7 +126,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>
     .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
-    .skia-btn-glass {
+    .journal-btn-glass {
       background: linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(239,237,242,0.78) 100%);
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 4px 12px -2px rgba(23,35,87,0.12);
     }
@@ -141,9 +141,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <header class="flex items-center justify-between gap-gutter-md">
         <div class="flex flex-col gap-gutter-xs">
           <h1 class="font-display text-display-lg-mobile text-light-on-surface text-balance" data-design-text-token="display-lg-mobile">Statistiques</h1>
-          <p class="font-mono text-mono-sm tabular-nums text-light-on-surface/80" data-design-text-token="mono-sm">60 derniers jours · Rendu Skia</p>
+          <p class="font-mono text-mono-sm tabular-nums text-light-on-surface/80" data-design-text-token="mono-sm">60 derniers jours</p>
         </div>
-        <button type="button" class="skia-btn-glass inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-[#3D4EB0] border border-white/75 backdrop-blur-md">
+        <button type="button" class="journal-btn-glass inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-[#3D4EB0] border border-white/75 backdrop-blur-md">
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
           <span class="font-label text-label-sm" data-design-text-token="label-sm">60 j</span>
         </button>
@@ -166,7 +166,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </section>
 
       <main class="flex flex-col gap-gutter-lg">
-        <!-- Chart 1: Skia Smooth Bezier Line Chart with Luminous Gradient -->
+        <!-- Chart 1: Smooth Bezier Line Chart with Luminous Gradient -->
         <article class="flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-white/58 backdrop-blur-md border border-white/75 shadow-sm">
           <header class="flex items-start justify-between gap-gutter-sm">
             <div>
@@ -177,18 +177,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </header>
 
           <div class="w-full">
-            <svg viewBox="0 0 320 144" class="w-full h-auto overflow-visible" role="img" aria-label="Courbe Skia de lucidité sur 60 jours">
+            <svg viewBox="0 0 320 144" class="w-full h-auto overflow-visible" role="img" aria-label="Courbe de lucidité sur 60 jours">
               <defs>
-                <linearGradient id="skia-line-grad-light" x1="0" y1="0" x2="1" y2="0">
+                <linearGradient id="journal-line-grad-light" x1="0" y1="0" x2="1" y2="0">
                   <stop offset="0%" stop-color="#6B7CE3"></stop>
                   <stop offset="60%" stop-color="#4355B9"></stop>
                   <stop offset="100%" stop-color="#E5A229"></stop>
                 </linearGradient>
-                <linearGradient id="skia-area-grad-light" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id="journal-area-grad-light" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#6B7CE3" stop-opacity="0.32"></stop>
                   <stop offset="100%" stop-color="#6B7CE3" stop-opacity="0.0"></stop>
                 </linearGradient>
-                <filter id="skia-glow-light" x="-20%" y="-20%" width="140%" height="140%">
+                <filter id="journal-glow-light" x="-20%" y="-20%" width="140%" height="140%">
                   <feGaussianBlur stdDeviation="2.5" result="blur"></feGaussianBlur>
                   <feMerge>
                     <feMergeNode in="blur"></feMergeNode>
@@ -208,10 +208,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <text x="16" y="104" text-anchor="end" class="fill-light-on-surface-variant font-mono text-[10px]">2</text>
 
               <!-- Smooth area fill -->
-              <path d="M 32 82 C 52 74, 58 72, 72 74 C 92 76, 98 82, 112 80 C 132 76, 138 64, 152 62 C 172 60, 178 60, 192 58 C 212 54, 218 44, 232 46 C 252 48, 258 52, 272 50 C 288 46, 298 40, 308 36 L 308 100 L 32 100 Z" fill="url(#skia-area-grad-light)"></path>
+              <path d="M 32 82 C 52 74, 58 72, 72 74 C 92 76, 98 82, 112 80 C 132 76, 138 64, 152 62 C 172 60, 178 60, 192 58 C 212 54, 218 44, 232 46 C 252 48, 258 52, 272 50 C 288 46, 298 40, 308 36 L 308 100 L 32 100 Z" fill="url(#journal-area-grad-light)"></path>
 
               <!-- Smooth glowing bezier curve -->
-              <path d="M 32 82 C 52 74, 58 72, 72 74 C 92 76, 98 82, 112 80 C 132 76, 138 64, 152 62 C 172 60, 178 60, 192 58 C 212 54, 218 44, 232 46 C 252 48, 258 52, 272 50 C 288 46, 298 40, 308 36" fill="none" stroke="url(#skia-line-grad-light)" stroke-width="3" stroke-linecap="round" filter="url(#skia-glow-light)"></path>
+              <path d="M 32 82 C 52 74, 58 72, 72 74 C 92 76, 98 82, 112 80 C 132 76, 138 64, 152 62 C 172 60, 178 60, 192 58 C 212 54, 218 44, 232 46 C 252 48, 258 52, 272 50 C 288 46, 298 40, 308 36" fill="none" stroke="url(#journal-line-grad-light)" stroke-width="3" stroke-linecap="round" filter="url(#journal-glow-light)"></path>
 
               <circle cx="32" cy="82" r="3.5" fill="#6B7CE3"></circle>
               <circle cx="112" cy="80" r="3.5" fill="#4355B9"></circle>
@@ -238,7 +238,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
           <div class="grid grid-cols-2 items-center gap-gutter-lg">
             <div class="relative flex items-center justify-center">
-              <svg viewBox="0 0 120 120" class="w-32 h-32 -rotate-90" role="img" aria-label="Camembert Skia des types de rêves">
+              <svg viewBox="0 0 120 120" class="w-32 h-32 -rotate-90" role="img" aria-label="Camembert des types de rêves">
                 <circle cx="60" cy="60" r="42" fill="none" stroke="#EAE8F4" stroke-width="18"></circle>
                 <circle cx="60" cy="60" r="42" fill="none" stroke="#4D60C8" stroke-width="18" stroke-dasharray="121.4 263.89" stroke-dashoffset="0" stroke-linecap="round"></circle>
                 <circle cx="60" cy="60" r="42" fill="none" stroke="#E5A93B" stroke-width="18" stroke-dasharray="76.5 263.89" stroke-dashoffset="-121.4" stroke-linecap="round"></circle>
@@ -288,7 +288,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </article>
 
-        <!-- Chart 3: Skia Gradient Column Chart -->
+        <!-- Chart 3: Gradient Column Chart -->
         <article class="flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-white/58 backdrop-blur-md border border-white/75 shadow-sm">
           <header>
             <h2 class="font-headline text-headline-md text-light-on-surface">Thèmes récurrents</h2>
@@ -296,7 +296,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </header>
 
           <div class="w-full">
-            <svg viewBox="0 0 320 140" class="w-full h-auto" role="img" aria-label="Graphique en colonnes Skia des tags les plus utilisés">
+            <svg viewBox="0 0 320 140" class="w-full h-auto" role="img" aria-label="Graphique en colonnes des tags les plus utilisés">
               <defs>
                 <linearGradient id="bar-indigo-light" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#4D60C8"></stop>
@@ -345,7 +345,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Bottom Tab Navigation -->
     <nav aria-label="Navigation principale" class="fixed bottom-0 left-0 right-0 z-20 max-w-md mx-auto bg-white/75 backdrop-blur-md border-t border-white/80 px-page-margin py-gutter-sm">
       <div class="grid grid-cols-3 items-center gap-gutter-xs">
-        <a href="../journal-skia-light/JournalSkiaLight.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs rounded-md text-light-on-surface-variant">
+        <a href="../journal_skia_light/code.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs rounded-md text-light-on-surface-variant">
           <span class="material-symbols-outlined text-[22px]" aria-hidden="true">book_2</span>
           <span class="font-label text-label-sm">Journal</span>
         </a>

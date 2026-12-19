@@ -2,9 +2,9 @@
 
 import AntDesign from "@expo/vector-icons/AntDesign";
 import { useRef, useState } from "react";
-import { Keyboard, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Keyboard, Modal, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 
-import { skiaStyles } from "@/components/Skia";
+import { sharedStyles } from "@/components/JournalUI";
 import { useTheme } from "@/hooks/use-theme";
 
 type Props = {
@@ -12,17 +12,20 @@ type Props = {
   onConfirm: () => Promise<void>;
   showLabel?: boolean;
   disabled?: boolean;
-  inline?: boolean;
+  style?: StyleProp<ViewStyle>;
 };
+
+const deleteBackground = "rgb(167, 47, 73)";
 
 export default function DeleteDreamButton({
   dreamText,
   onConfirm,
   showLabel = false,
   disabled = false,
-  inline = false,
+  style,
 }: Props) {
   const theme = useTheme();
+  const triggerColor = showLabel ? "#FFFFFF" : theme.error;
   const [phase, setPhase] = useState<"closed" | "confirm" | "deleting" | "error">("closed");
   const busy = useRef(false);
   const deleting = phase === "deleting";
@@ -48,14 +51,14 @@ export default function DeleteDreamButton({
 
   const dialog = (
     <View
-      accessibilityViewIsModal={!inline}
-      style={[styles.dialog, { backgroundColor: theme.panel, borderColor: theme.border }, inline && styles.inline]}
+      accessibilityViewIsModal
+      style={[styles.dialog, { backgroundColor: theme.panel, borderColor: theme.border }]}
     >
-      <Text accessibilityRole="header" style={[skiaStyles.sectionTitle, { color: theme.text }]}>Supprimer ce rêve ?</Text>
-      <Text numberOfLines={2} style={[skiaStyles.body, { color: theme.text }]}>{dreamText}</Text>
-      <Text style={[skiaStyles.body, { color: theme.textSecondary }]}>La suppression est définitive.</Text>
+      <Text accessibilityRole="header" style={[sharedStyles.sectionTitle, { color: theme.text }]}>Supprimer ce rêve ?</Text>
+      <Text numberOfLines={2} style={[sharedStyles.body, { color: theme.text }]}>{dreamText}</Text>
+      <Text style={[sharedStyles.body, { color: theme.textSecondary }]}>La suppression est définitive.</Text>
       {phase === "error" && (
-        <Text accessibilityRole="alert" style={[skiaStyles.body, { color: theme.error }]}>La suppression a échoué. Réessaie.</Text>
+        <Text accessibilityRole="alert" style={[sharedStyles.body, { color: theme.error }]}>La suppression a échoué. Réessaie.</Text>
       )}
       <View style={styles.actions}>
         <Pressable
@@ -64,7 +67,7 @@ export default function DeleteDreamButton({
           onPress={close}
           style={[styles.action, { backgroundColor: theme.backgroundElement }]}
         >
-          <Text style={[skiaStyles.label, { color: theme.text }]}>Annuler</Text>
+          <Text style={[sharedStyles.label, { color: theme.text }]}>Annuler</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -73,7 +76,7 @@ export default function DeleteDreamButton({
           onPress={confirm}
           style={[styles.action, { backgroundColor: theme.error }]}
         >
-          <Text style={[skiaStyles.label, { color: theme.panel }]}>{deleting ? "Suppression…" : "Supprimer"}</Text>
+          <Text style={[sharedStyles.label, { color: theme.panel }]}>{deleting ? "Suppression…" : "Supprimer"}</Text>
         </Pressable>
       </View>
     </View>
@@ -90,19 +93,23 @@ export default function DeleteDreamButton({
           setPhase("confirm");
         }}
         style={({ pressed }) => [
-          styles.trigger,
+          showLabel ? sharedStyles.button : styles.trigger,
+          showLabel && styles.labeledTrigger,
+          style,
           (pressed || disabled) && styles.dimmed,
         ]}
       >
-        <AntDesign name="delete" size={22} color={theme.error} />
-        {showLabel && <Text style={[skiaStyles.label, { color: theme.error }]}>Supprimer le rêve</Text>}
+        <AntDesign name="delete" size={22} color={triggerColor} />
+        {showLabel && (
+          <Text style={[sharedStyles.buttonLabel, { color: triggerColor }]}>Supprimer</Text>
+        )}
       </Pressable>
 
-      {phase !== "closed" && (inline ? dialog : (
+      {phase !== "closed" && (
         <Modal transparent animationType="fade" onRequestClose={close}>
           <View style={[styles.overlay, { backgroundColor: theme.overlay }]}>{dialog}</View>
         </Modal>
-      ))}
+      )}
     </>
   );
 }
@@ -117,6 +124,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   dimmed: { opacity: 0.6 },
+  labeledTrigger: { backgroundColor: deleteBackground, borderColor: deleteBackground },
   overlay: {
     flex: 1,
     alignItems: "center",
@@ -124,7 +132,6 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   dialog: { width: "100%", maxWidth: 380, borderRadius: 20, padding: 16, gap: 10, borderWidth: 1 },
-  inline: { maxWidth: "100%" },
   actions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: 8 },
   action: { minHeight: 44, justifyContent: "center", paddingHorizontal: 16, borderRadius: 10 },
 });

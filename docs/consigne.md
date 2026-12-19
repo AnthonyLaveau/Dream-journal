@@ -486,7 +486,7 @@ Le rapport prend la forme d'une documentation technique : le fichier **`README.m
 
 ### Modalités de rendu
 
-- **Date limite :**
+- **Date limite :** <u>Dimanche 20 Décembre 23h59 (corrections lundi matin)</u>
 - **Envoi :** par e-mail à julien.couraud@reseau-cd.net
 - **Objet du message :** `[B2DEV - DevMobile] NOM Prénom`
 - **Contenu :** le lien du dépôt Git

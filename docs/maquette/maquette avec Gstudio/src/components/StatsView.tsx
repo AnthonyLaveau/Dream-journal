@@ -199,7 +199,7 @@ export function StatsView({ dreams, theme, onTagSelect }: StatsViewProps) {
         <div
           role="group"
           aria-label="Période d'analyse"
-          className="skia-btn-glass inline-flex items-center gap-1 p-1 rounded-full border border-white/75 dark:border-dark-outline-variant/60 backdrop-blur-md"
+          className="journal-btn-glass inline-flex items-center gap-1 p-1 rounded-full border border-white/75 dark:border-dark-outline-variant/60 backdrop-blur-md"
         >
           {PERIOD_OPTIONS.map((opt) => {
             const active = period === opt.key;
@@ -297,12 +297,12 @@ export function StatsView({ dreams, theme, onTagSelect }: StatsViewProps) {
                 aria-label="Courbe de clarté des rêves"
               >
                 <defs>
-                  <linearGradient id="skia-line-grad" x1="0" y1="0" x2="1" y2="0">
+                  <linearGradient id="journal-line-grad" x1="0" y1="0" x2="1" y2="0">
                     <stop offset="0%" stopColor={isDark ? '#828EC7' : '#6B7CE3'} />
                     <stop offset="60%" stopColor={isDark ? '#B8C3FF' : '#4355B9'} />
                     <stop offset="100%" stopColor={isDark ? '#F1BF5F' : '#E5A229'} />
                   </linearGradient>
-                  <linearGradient id="skia-area-grad" x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient id="journal-area-grad" x1="0" y1="0" x2="0" y2="1">
                     <stop
                       offset="0%"
                       stopColor={isDark ? '#B8C3FF' : '#6B7CE3'}
@@ -314,7 +314,7 @@ export function StatsView({ dreams, theme, onTagSelect }: StatsViewProps) {
                       stopOpacity="0"
                     />
                   </linearGradient>
-                  <filter id="skia-glow" x="-20%" y="-20%" width="140%" height="140%">
+                  <filter id="journal-glow" x="-20%" y="-20%" width="140%" height="140%">
                     <feGaussianBlur stdDeviation={isDark ? '3' : '2.2'} result="blur" />
                     <feMerge>
                       <feMergeNode in="blur" />
@@ -352,16 +352,16 @@ export function StatsView({ dreams, theme, onTagSelect }: StatsViewProps) {
                   </g>
                 ))}
 
-                {areaPath && <path d={areaPath} fill="url(#skia-area-grad)" />}
+                {areaPath && <path d={areaPath} fill="url(#journal-area-grad)" />}
 
                 {linePath && chartPoints.length >= 2 && (
                   <path
                     d={linePath}
                     fill="none"
-                    stroke="url(#skia-line-grad)"
+                    stroke="url(#journal-line-grad)"
                     strokeWidth="3"
                     strokeLinecap="round"
-                    filter="url(#skia-glow)"
+                    filter="url(#journal-glow)"
                   />
                 )}
 

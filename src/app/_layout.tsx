@@ -11,7 +11,7 @@ import { SQLiteProvider } from "expo-sqlite";
 import { StatusBar } from "expo-status-bar";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
-import { SkiaThemeProvider } from "@/components/SkiaThemeProvider";
+import { JournalThemeProvider } from "@/components/JournalThemeProvider";
 import { Colors } from "@/constants/theme";
 import { DATABASE_NAME, migrateDatabase } from "@/data/database";
 import { useColorScheme } from "@/hooks/use-color-scheme";
@@ -40,9 +40,9 @@ export default function RootLayout() {
   if (!fontsLoaded && !fontError) return null;
   return (
     <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrateDatabase}>
-      <SkiaThemeProvider>
+      <JournalThemeProvider>
         <Navigation />
-      </SkiaThemeProvider>
+      </JournalThemeProvider>
     </SQLiteProvider>
   );
 }
@@ -53,9 +53,9 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   const locked = Platform.OS === "web" && error.message.includes("createSyncAccessHandle");
   return (
     <View style={[styles.error, { backgroundColor: colors.background }]}>
-      <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Impossible d’ouvrir Skia</Text>
+      <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Impossible d’ouvrir le Journal</Text>
       <Text style={{ color: colors.textSecondary, textAlign: "center" }}>
-        {locked ? "SQLite est déjà utilisé. Ferme les autres onglets de Skia, puis réessaie." : "Réessaie de lancer le Journal."}
+        {locked ? "SQLite est déjà utilisé. Ferme les autres onglets du Journal, puis réessaie." : "Réessaie de lancer le Journal."}
       </Text>
       <Pressable accessibilityRole="button" onPress={retry} style={[styles.retry, { backgroundColor: colors.primary }]}>
         <Text style={{ color: colors.onPrimary }}>Réessayer</Text>

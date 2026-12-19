@@ -9,7 +9,7 @@ import Svg, { Circle, G, type CircleProps } from "react-native-svg";
 
 import { ClarityChart } from "@/components/ClarityChart";
 import { Screen } from "@/components/Screen";
-import { Chip, DreamIcon, PageHeading, Panel, SkiaButton, skiaStyles } from "@/components/Skia";
+import { Chip, DreamIcon, PageHeading, Panel, AppButton, sharedStyles } from "@/components/JournalUI";
 import { Fonts } from "@/constants/theme";
 import { getDreamStatistics, type DreamStatistics, type StatisticsPeriod } from "@/data/dream-repository";
 import { useTheme } from "@/hooks/use-theme";
@@ -83,7 +83,7 @@ function TypeChart({ stats }: { stats: DreamStatistics }) {
 
   return (
     <Panel style={styles.column}>
-      <Text accessibilityRole="header" style={[skiaStyles.sectionTitle, { color: theme.text }]}>Types de rêves</Text>
+      <Text accessibilityRole="header" style={[sharedStyles.sectionTitle, { color: theme.text }]}>Types de rêves</Text>
       <View style={styles.donutRow}>
         <View style={styles.donut}>
           <Svg width={114} height={114} viewBox="0 0 110 110" aria-hidden>
@@ -96,7 +96,7 @@ function TypeChart({ stats }: { stats: DreamStatistics }) {
           </Svg>
           <View style={styles.donutLabel} pointerEvents="none">
             <Text style={[styles.metric, { color: theme.text }]}>{stats.total}</Text>
-            <Text style={[skiaStyles.mono, { color: theme.textSecondary }]}>{stats.total === 1 ? "rêve" : "rêves"}</Text>
+            <Text style={[sharedStyles.mono, { color: theme.textSecondary }]}>{stats.total === 1 ? "rêve" : "rêves"}</Text>
           </View>
         </View>
         <View style={styles.legend}>
@@ -104,9 +104,9 @@ function TypeChart({ stats }: { stats: DreamStatistics }) {
             <View key={type} style={styles.between}>
               <View style={styles.legendLabel}>
                 <DreamIcon type={type} color={theme.types[type][1]} />
-                <Text style={[skiaStyles.label, { color: theme.text }]}>{DREAM_TYPE_LABELS[type]}</Text>
+                <Text style={[sharedStyles.label, { color: theme.text }]}>{DREAM_TYPE_LABELS[type]}</Text>
               </View>
-              <Text style={[skiaStyles.mono, { color: theme.textSecondary }]}>{count} · {percent(count, stats.total)} %</Text>
+              <Text style={[sharedStyles.mono, { color: theme.textSecondary }]}>{count} · {percent(count, stats.total)} %</Text>
             </View>
           ))}
         </View>
@@ -130,15 +130,15 @@ function StatisticsContent({ stats }: { stats: DreamStatistics }) {
         {metrics.map((metric) => (
           <Panel key={metric.label} style={styles.metricCard}>
             <Text style={[styles.metric, { color: metric.color }]}>{metric.value}</Text>
-            <Text style={[skiaStyles.label, { color: theme.textSecondary }]}>{metric.label}</Text>
+            <Text style={[sharedStyles.label, { color: theme.textSecondary }]}>{metric.label}</Text>
           </Panel>
         ))}
       </View>
       {stats.total === 0 ? (
         <Panel style={styles.center}>
           <MaterialCommunityIcons name="chart-timeline-variant" size={34} color={theme.accent} />
-          <Text style={[skiaStyles.body, { color: theme.textSecondary, textAlign: "center" }]}>Aucun rêve enregistré sur cette période.</Text>
-          <SkiaButton label="Nouveau rêve" icon="plus" onPress={() => router.navigate("/")} />
+          <Text style={[sharedStyles.body, { color: theme.textSecondary, textAlign: "center" }]}>Aucun rêve enregistré sur cette période.</Text>
+          <AppButton label="Nouveau rêve" icon="plus" onPress={() => router.navigate("/")} />
         </Panel>
       ) : (
         <>
@@ -146,8 +146,8 @@ function StatisticsContent({ stats }: { stats: DreamStatistics }) {
           <View style={styles.grid}>
             <TypeChart stats={stats} />
             <Panel style={styles.column}>
-              <Text accessibilityRole="header" style={[skiaStyles.sectionTitle, { color: theme.text }]}>Tags les plus fréquents</Text>
-              {stats.tags.length === 0 && <Text style={[skiaStyles.body, { color: theme.textSecondary }]}>Aucun tag sur cette période.</Text>}
+              <Text accessibilityRole="header" style={[sharedStyles.sectionTitle, { color: theme.text }]}>Tags les plus fréquents</Text>
+              {stats.tags.length === 0 && <Text style={[sharedStyles.body, { color: theme.textSecondary }]}>Aucun tag sur cette période.</Text>}
               {stats.tags.map((tag) => (
                 <Pressable
                   key={tag.id}
@@ -158,8 +158,8 @@ function StatisticsContent({ stats }: { stats: DreamStatistics }) {
                   style={({ pressed }) => [styles.barRow, { opacity: pressed ? 0.62 : 1 }]}
                 >
                   <View style={styles.between}>
-                    <Text style={[skiaStyles.label, styles.tag, { color: theme.accent }]}>#{tag.label}</Text>
-                    <Text style={[skiaStyles.mono, { color: theme.textSecondary }]}>{tag.count}</Text>
+                    <Text style={[sharedStyles.label, styles.tag, { color: theme.accent }]}>#{tag.label}</Text>
+                    <Text style={[sharedStyles.mono, { color: theme.textSecondary }]}>{tag.count}</Text>
                   </View>
                   <Bar value={percent(tag.count, maximumTagCount)} color={theme.accent} />
                 </Pressable>
@@ -168,15 +168,15 @@ function StatisticsContent({ stats }: { stats: DreamStatistics }) {
           </View>
           <View style={styles.grid}>
             <Panel style={styles.column}>
-              <Text accessibilityRole="header" style={[skiaStyles.sectionTitle, { color: theme.text }]}>Tonalité des rêves</Text>
+              <Text accessibilityRole="header" style={[sharedStyles.sectionTitle, { color: theme.text }]}>Tonalité des rêves</Text>
               {TONES.map((tone) => {
                 const count = tones.get(tone) ?? 0;
                 const color = tone === "positive" ? theme.accent : tone === "neutre" ? theme.purple : theme.error;
                 return (
                   <View key={tone} style={styles.barRow}>
                     <View style={styles.between}>
-                      <Text style={[skiaStyles.label, { color: theme.text }]}>{TONE_LABELS[tone]}</Text>
-                      <Text style={[skiaStyles.mono, { color: theme.textSecondary }]}>{count} · {percent(count, stats.total)} %</Text>
+                      <Text style={[sharedStyles.label, { color: theme.text }]}>{TONE_LABELS[tone]}</Text>
+                      <Text style={[sharedStyles.mono, { color: theme.textSecondary }]}>{count} · {percent(count, stats.total)} %</Text>
                     </View>
                     <Bar value={percent(count, stats.total)} color={color} />
                   </View>
@@ -184,12 +184,12 @@ function StatisticsContent({ stats }: { stats: DreamStatistics }) {
               })}
             </Panel>
             <Panel style={styles.column}>
-              <Text accessibilityRole="header" style={[skiaStyles.sectionTitle, { color: theme.text }]}>Rêves lucides par mois</Text>
+              <Text accessibilityRole="header" style={[sharedStyles.sectionTitle, { color: theme.text }]}>Rêves lucides par mois</Text>
               {groupMonths(stats.days).map(([month, { count, lucid }]) => (
                 <View key={month} style={styles.barRow}>
                   <View style={styles.between}>
-                    <Text style={[skiaStyles.label, { color: theme.text }]}>{monthName.format(new Date(`${month}-01`))}</Text>
-                    <Text style={[skiaStyles.mono, { color: theme.textSecondary }]}>{lucid}/{count} · {percent(lucid, count)} %</Text>
+                    <Text style={[sharedStyles.label, { color: theme.text }]}>{monthName.format(new Date(`${month}-01`))}</Text>
+                    <Text style={[sharedStyles.mono, { color: theme.textSecondary }]}>{lucid}/{count} · {percent(lucid, count)} %</Text>
                   </View>
                   <Bar value={percent(lucid, count)} color={theme.gold} />
                 </View>
@@ -246,8 +246,8 @@ export default function StatisticsScreen() {
         )}
         {failed && (
           <Panel style={styles.center}>
-            <Text accessibilityRole="alert" style={[skiaStyles.body, { color: theme.error }]}>Impossible de charger cette période.</Text>
-            <SkiaButton label="Réessayer" icon="restart" onPress={() => setRefresh((value) => value + 1)} />
+            <Text accessibilityRole="alert" style={[sharedStyles.body, { color: theme.error }]}>Impossible de charger cette période.</Text>
+            <AppButton label="Réessayer" icon="restart" onPress={() => setRefresh((value) => value + 1)} />
           </Panel>
         )}
       </ScrollView>

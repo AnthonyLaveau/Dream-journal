@@ -1,4 +1,4 @@
-// Palette et typographie des maquettes Skia pour les deux modes d’affichage.
+// Palette et typographie des maquettes pour les deux modes d’affichage.
 export const Colors = {
   light: {
     text: "#1B1D2C",

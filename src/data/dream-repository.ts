@@ -23,8 +23,6 @@ export type DreamFilters = {
   query?: string; // mots-clés : cherchés dans le récit, les personnages et les tags
   type?: DreamType;
   tone?: Tone;
-  types?: DreamType[];
-  tones?: Tone[];
   tagId?: string;
   minClarity?: number;
   maxClarity?: number;
@@ -136,15 +134,13 @@ export async function searchDreams(
     where.push("instr(d.search_text, ?) > 0");
     params.push(word);
   }
-  const types = filters.types ?? (filters.type ? [filters.type] : []);
-  if (types.length) {
-    where.push(`d.type IN (${types.map(() => "?").join(", ")})`);
-    params.push(...types);
+  if (filters.type) {
+    where.push("d.type = ?");
+    params.push(filters.type);
   }
-  const tones = filters.tones ?? (filters.tone ? [filters.tone] : []);
-  if (tones.length) {
-    where.push(`d.tone IN (${tones.map(() => "?").join(", ")})`);
-    params.push(...tones);
+  if (filters.tone) {
+    where.push("d.tone = ?");
+    params.push(filters.tone);
   }
   if (filters.tagId) {
     // Filtrer via la liaison laisse le LEFT JOIN récupérer tous les tags à afficher.

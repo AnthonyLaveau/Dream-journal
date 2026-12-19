@@ -1,7 +1,7 @@
 import { DreamEntry, ThemeMode } from '../types/dream';
 
-export const DREAMS_STORAGE_KEY = 'skia.dreams.v1';
-export const THEME_STORAGE_KEY = 'skia.theme.v1';
+export const DREAMS_STORAGE_KEY = 'journal.dreams.v1';
+export const THEME_STORAGE_KEY = 'journal.theme.v1';
 
 export const INITIAL_DREAMS: DreamEntry[] = [
   {
@@ -54,9 +54,20 @@ export const INITIAL_DREAMS: DreamEntry[] = [
   },
 ];
 
+function readStoredValue(key: string): string | null {
+  const storage = window.localStorage;
+  const saved = storage.getItem(key);
+  if (saved !== null) return saved;
+
+  // Les anciennes versions du prototype partageaient les mêmes suffixes de stockage.
+  const suffix = key.slice(key.indexOf('.'));
+  const previousKeys = Object.keys(storage).filter((candidate) => candidate.endsWith(suffix));
+  return previousKeys.length === 1 ? storage.getItem(previousKeys[0]) : null;
+}
+
 export function loadDreams(): DreamEntry[] {
   try {
-    const raw = window.localStorage.getItem(DREAMS_STORAGE_KEY);
+    const raw = readStoredValue(DREAMS_STORAGE_KEY);
     if (!raw) return INITIAL_DREAMS;
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return INITIAL_DREAMS;
@@ -76,7 +87,7 @@ export function saveDreams(dreams: DreamEntry[]): void {
 
 export function loadTheme(): ThemeMode {
   try {
-    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    const saved = readStoredValue(THEME_STORAGE_KEY);
     if (saved === 'light' || saved === 'dark') return saved;
   } catch {
     // Ignore storage errors

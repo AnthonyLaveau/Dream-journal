@@ -135,7 +135,7 @@ export function DreamDetailModal({
               onEdit(dream);
               onClose();
             }}
-            className="skia-btn-primary inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-[13px] font-bold transition-transform duration-150 active:scale-[0.98] cursor-pointer"
+            className="journal-btn-primary inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-[13px] font-bold transition-transform duration-150 active:scale-[0.98] cursor-pointer"
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
               edit

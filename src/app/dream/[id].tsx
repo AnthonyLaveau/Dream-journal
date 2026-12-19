@@ -8,7 +8,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-nati
 import DeleteDreamButton from "@/components/DeleteDreamButton";
 import DreamForm from "@/components/DreamForm";
 import { Screen } from "@/components/Screen";
-import { PageHeading, SkiaButton } from "@/components/Skia";
+import { PageHeading, AppButton } from "@/components/JournalUI";
 import { deleteDream, dreamToInput, getDream, updateDream } from "@/data/dream-repository";
 import { useTheme } from "@/hooks/use-theme";
 import type { Dream } from "@/types/dream";
@@ -55,7 +55,7 @@ export default function EditDreamScreen() {
   return (
     <Screen detail>
       <View style={styles.header}>
-        <SkiaButton label="Retour au Journal" icon="arrow-left" iconOnly onPress={returnToJournal} />
+        <AppButton label="Retour au Journal" icon="arrow-left" iconOnly onPress={returnToJournal} />
         <View style={styles.title}>
           <PageHeading title="Modifier le rêve" />
         </View>
@@ -64,17 +64,18 @@ export default function EditDreamScreen() {
         <DreamForm
           key={dream.id}
           initialValue={dreamToInput(dream)}
-          submitLabel="Enregistrer les modifications"
+          submitLabel="Enregistrer"
           onCancel={returnToJournal}
           onSubmit={async (input) => {
             await updateDream(db, dream.id, input);
             returnToJournal();
           }}
-          renderFooter={(saving) => (
+          renderTrailingAction={(saving, style) => (
             <DeleteDreamButton
               dreamText={dream.text}
               disabled={saving}
               showLabel
+              style={style}
               onConfirm={async () => {
                 await deleteDream(db, dream.id);
                 returnToJournal();

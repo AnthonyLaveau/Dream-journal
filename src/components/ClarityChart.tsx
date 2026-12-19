@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as SvgText } from "react-native-svg";
 
-import { Panel, skiaStyles, SkiaButton } from "@/components/Skia";
+import { Panel, sharedStyles, AppButton } from "@/components/JournalUI";
 import type { DreamStatistics } from "@/data/dream-repository";
 import { useTheme } from "@/hooks/use-theme";
 
@@ -51,15 +51,15 @@ export function ClarityChart({ days }: { days: DreamStatistics["days"] }) {
     <Panel>
       <View style={styles.heading}>
         <View style={styles.labels}>
-          <Text accessibilityRole="header" style={[skiaStyles.sectionTitle, { color: theme.text }]}>Évolution de la clarté</Text>
-          <Text accessibilityLiveRegion="polite" style={[skiaStyles.mono, { color: theme.textSecondary }]}>
+          <Text accessibilityRole="header" style={[sharedStyles.sectionTitle, { color: theme.text }]}>Évolution de la clarté</Text>
+          <Text accessibilityLiveRegion="polite" style={[sharedStyles.mono, { color: theme.textSecondary }]}>
             {shortDate.format(new Date(point.date))} · {score.format(point.clarity)} / 5
           </Text>
         </View>
         {points.length > 1 && (
-          <View style={skiaStyles.wrap}>
-            <SkiaButton label="Jour précédent" icon="chevron-left" iconOnly disabled={active === 0} onPress={() => setSelectedDate(points[active - 1].date)} />
-            <SkiaButton label="Jour suivant" icon="chevron-right" iconOnly disabled={active === points.length - 1} onPress={() => setSelectedDate(points[active + 1].date)} />
+          <View style={sharedStyles.wrap}>
+            <AppButton label="Jour précédent" icon="chevron-left" iconOnly disabled={active === 0} onPress={() => setSelectedDate(points[active - 1].date)} />
+            <AppButton label="Jour suivant" icon="chevron-right" iconOnly disabled={active === points.length - 1} onPress={() => setSelectedDate(points[active + 1].date)} />
           </View>
         )}
       </View>

@@ -270,14 +270,14 @@ export function FilterDrawer({
           <button
             type="button"
             onClick={onReset}
-            className="skia-btn-glass flex-1 py-2.5 px-4 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-[14px] font-bold transition-transform duration-150 active:scale-[0.98] whitespace-nowrap cursor-pointer"
+            className="journal-btn-glass flex-1 py-2.5 px-4 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-[14px] font-bold transition-transform duration-150 active:scale-[0.98] whitespace-nowrap cursor-pointer"
           >
             Réinitialiser
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="skia-btn-primary flex-1 py-2.5 px-4 rounded-full font-label text-[14px] font-bold transition-transform duration-150 active:scale-[0.98] whitespace-nowrap cursor-pointer"
+            className="journal-btn-primary flex-1 py-2.5 px-4 rounded-full font-label text-[14px] font-bold transition-transform duration-150 active:scale-[0.98] whitespace-nowrap cursor-pointer"
           >
             Appliquer
           </button>

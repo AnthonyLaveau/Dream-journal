@@ -1,4 +1,4 @@
-// Les trois onglets Skia utilisent la même barre de navigation sur chaque plateforme.
+// Les trois onglets utilisent la même barre de navigation sur chaque plateforme.
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Tabs } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

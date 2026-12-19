@@ -103,7 +103,7 @@ export function DreamEditorView({
                 type="button"
                 onClick={onCancel}
                 aria-label="Annuler la modification"
-                className="skia-btn-glass inline-flex items-center justify-center px-3.5 h-10 rounded-full text-light-on-surface dark:text-dark-on-surface border border-white/75 dark:border-white/15 backdrop-blur-md text-[13px] font-bold transition-transform duration-150 active:scale-95 cursor-pointer"
+                className="journal-btn-glass inline-flex items-center justify-center px-3.5 h-10 rounded-full text-light-on-surface dark:text-dark-on-surface border border-white/75 dark:border-white/15 backdrop-blur-md text-[13px] font-bold transition-transform duration-150 active:scale-95 cursor-pointer"
               >
                 Annuler
               </button>
@@ -111,7 +111,7 @@ export function DreamEditorView({
                 type="button"
                 onClick={() => onDelete(editingDream)}
                 aria-label="Supprimer ce rêve"
-                className="skia-btn-glass inline-flex items-center justify-center w-10 h-10 rounded-full text-light-error dark:text-dark-error border border-white/75 dark:border-white/15 backdrop-blur-md transition-transform duration-150 active:scale-95 cursor-pointer"
+                className="journal-btn-glass inline-flex items-center justify-center w-10 h-10 rounded-full text-light-error dark:text-dark-error border border-white/75 dark:border-white/15 backdrop-blur-md transition-transform duration-150 active:scale-95 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
                   delete
@@ -248,8 +248,8 @@ export function DreamEditorView({
                       onClick={() => setType(t)}
                       className={`inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full border font-label text-[12px] font-bold transition-all duration-150 active:scale-[0.98] whitespace-nowrap cursor-pointer ${
                         active
-                          ? 'skia-pill-active'
-                          : 'skia-btn-glass border-white/80 dark:border-white/15 text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                          ? 'journal-pill-active'
+                          : 'journal-btn-glass border-white/80 dark:border-white/15 text-light-on-surface-variant dark:text-dark-on-surface-variant'
                       }`}
                     >
                       <DreamTypeIcon type={t} className="w-4 h-4 shrink-0" />
@@ -281,8 +281,8 @@ export function DreamEditorView({
                       onClick={() => setTonalite(tone)}
                       className={`px-2 py-2.5 rounded-full border font-label text-[12px] font-bold transition-all duration-150 active:scale-[0.98] whitespace-nowrap cursor-pointer ${
                         active
-                          ? 'skia-pill-active'
-                          : 'skia-btn-glass border-white/80 dark:border-white/15 text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                          ? 'journal-pill-active'
+                          : 'journal-btn-glass border-white/80 dark:border-white/15 text-light-on-surface-variant dark:text-dark-on-surface-variant'
                       }`}
                     >
                       {tone}
@@ -318,8 +318,8 @@ export function DreamEditorView({
                       onClick={() => setClarte(level)}
                       className={`py-2.5 rounded-[14px] border font-mono text-[13px] font-medium tabular-nums transition-all duration-150 active:scale-[0.96] cursor-pointer ${
                         active
-                          ? 'skia-pill-active'
-                          : 'skia-btn-glass border-white/80 dark:border-white/15 text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                          ? 'journal-pill-active'
+                          : 'journal-btn-glass border-white/80 dark:border-white/15 text-light-on-surface-variant dark:text-dark-on-surface-variant'
                       }`}
                     >
                       {level}
@@ -342,7 +342,7 @@ export function DreamEditorView({
           {/* Submit Button */}
           <button
             type="submit"
-            className="skia-btn-primary w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full transition-transform duration-150 active:scale-[0.98] cursor-pointer"
+            className="journal-btn-primary w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full transition-transform duration-150 active:scale-[0.98] cursor-pointer"
           >
             <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
               auto_awesome

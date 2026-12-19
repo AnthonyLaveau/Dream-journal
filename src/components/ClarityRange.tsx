@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { StyleSheet, Text, View, type GestureResponderEvent } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
-import { skiaStyles } from "@/components/Skia";
+import { sharedStyles } from "@/components/JournalUI";
 import { useTheme } from "@/hooks/use-theme";
 
 const levels = [1, 2, 3, 4, 5];
@@ -72,8 +72,8 @@ export function ClarityRange({ min, max, onChange }: Props) {
   return (
     <View style={styles.group}>
       <View style={styles.row}>
-        <Text style={[skiaStyles.label, { color: theme.text }]}>Clarté</Text>
-        <Text style={[skiaStyles.mono, { color: theme.accent }]}>{min}/5 – {max}/5</Text>
+        <Text style={[sharedStyles.label, { color: theme.text }]}>Clarté</Text>
+        <Text style={[sharedStyles.mono, { color: theme.accent }]}>{min}/5 – {max}/5</Text>
       </View>
       <View
         onLayout={({ nativeEvent }) => { width.current = nativeEvent.layout.width; }}
@@ -136,11 +136,11 @@ export function ClarityRange({ min, max, onChange }: Props) {
         </View>
       </View>
       <View aria-hidden style={[styles.row, styles.ticks]}>
-        {levels.map((level) => <Text key={level} style={[skiaStyles.mono, { color: theme.textSecondary, fontSize: 11 }]}>{level}</Text>)}
+        {levels.map((level) => <Text key={level} style={[sharedStyles.mono, { color: theme.textSecondary, fontSize: 11 }]}>{level}</Text>)}
       </View>
       <View style={styles.row}>
-        <Text style={[skiaStyles.mono, { color: theme.textSecondary }]}>Min : <Text style={{ color: theme.accent }}>{min}</Text>/5</Text>
-        <Text style={[skiaStyles.mono, { color: theme.textSecondary }]}>Max : <Text style={{ color: theme.gold }}>{max}</Text>/5</Text>
+        <Text style={[sharedStyles.mono, { color: theme.textSecondary }]}>Min : <Text style={{ color: theme.accent }}>{min}</Text>/5</Text>
+        <Text style={[sharedStyles.mono, { color: theme.textSecondary }]}>Max : <Text style={{ color: theme.gold }}>{max}</Text>/5</Text>
       </View>
     </View>
   );

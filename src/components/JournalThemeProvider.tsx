@@ -5,9 +5,18 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { ThemeContext, type ThemeScheme } from "@/hooks/use-theme";
 
-const THEME_KEY = "skia-theme";
+const THEME_KEY = "journal.theme";
 
-export function SkiaThemeProvider({ children }: { children: ReactNode }) {
+async function loadThemePreference(): Promise<string | null> {
+  const saved = await Storage.getItem(THEME_KEY);
+  if (saved !== null) return saved;
+
+  // Les anciennes versions utilisaient une clé de thème avec le suffixe « -theme ».
+  const previousKeys = (await Storage.getAllKeys()).filter((key) => key.endsWith("-theme"));
+  return previousKeys.length === 1 ? Storage.getItem(previousKeys[0]) : null;
+}
+
+export function JournalThemeProvider({ children }: { children: ReactNode }) {
   const systemScheme = useColorScheme() === "dark" ? "dark" : "light";
   const [preference, setPreference] = useState<ThemeScheme>();
   const hasToggled = useRef(false);
@@ -15,7 +24,7 @@ export function SkiaThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    Storage.getItem(THEME_KEY).then((saved) => {
+    loadThemePreference().then((saved) => {
       if (active && !hasToggled.current && (saved === "dark" || saved === "light")) {
         setPreference(saved);
       }

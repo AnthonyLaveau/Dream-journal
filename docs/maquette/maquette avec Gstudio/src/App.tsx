@@ -165,7 +165,7 @@ export default function App() {
             onClick={() => handleNavigate('journal')}
             className="font-display text-[22px] font-semibold tracking-tight text-light-on-surface dark:text-dark-on-surface whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Skia
+            Dream Journal
           </button>
 
           <nav aria-label="Navigation principale" className="flex items-center gap-6">
@@ -208,7 +208,7 @@ export default function App() {
                 ? 'Passer au thème clair'
                 : 'Passer au thème sombre'
             }
-            className="skia-btn-glass inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/75 dark:border-white/15 text-[13px] font-bold text-light-on-surface dark:text-dark-on-surface transition-transform duration-150 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
+            className="journal-btn-glass inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/75 dark:border-white/15 text-[13px] font-bold text-light-on-surface dark:text-dark-on-surface transition-transform duration-150 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
               {theme === 'dark' ? 'light_mode' : 'dark_mode'}
@@ -225,7 +225,7 @@ export default function App() {
           onClick={() => handleNavigate('journal')}
           className="font-display text-[20px] font-semibold text-light-on-surface dark:text-dark-on-surface whitespace-nowrap shrink-0 cursor-pointer"
         >
-          Skia
+          Dream Journal
         </button>
         <button
           type="button"
@@ -235,7 +235,7 @@ export default function App() {
               ? 'Passer au thème clair'
               : 'Passer au thème sombre'
           }
-          className="skia-btn-glass inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/75 dark:border-white/15 text-light-on-surface dark:text-dark-on-surface transition-transform duration-150 active:scale-95 cursor-pointer"
+          className="journal-btn-glass inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/75 dark:border-white/15 text-light-on-surface dark:text-dark-on-surface transition-transform duration-150 active:scale-95 cursor-pointer"
         >
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
             {theme === 'dark' ? 'light_mode' : 'dark_mode'}

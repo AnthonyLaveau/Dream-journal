@@ -7,7 +7,7 @@ import { DateTimePicker } from "@expo/ui/community/datetime-picker";
 import { useState } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
 
-import { SkiaButton, skiaStyles } from "@/components/Skia";
+import { AppButton, sharedStyles } from "@/components/JournalUI";
 import { useTheme } from "@/hooks/use-theme";
 import { formatDate } from "@/lib/text";
 
@@ -24,7 +24,7 @@ export function DateField({ value, onChange }: Props) {
   if (Platform.OS === "ios") {
     return (
       <View style={styles.row}>
-        <Text style={[skiaStyles.label, { color: theme.text }]}>Date du rêve</Text>
+        <Text style={[sharedStyles.label, { color: theme.text }]}>Date du rêve</Text>
         <DateTimePicker
           value={date}
           mode="date"
@@ -41,8 +41,8 @@ export function DateField({ value, onChange }: Props) {
   return (
     <>
       <View style={styles.row}>
-        <Text style={[skiaStyles.label, { color: theme.text }]}>Date du rêve</Text>
-        <SkiaButton label={formatDate(value)} icon="calendar-blank-outline" onPress={() => setOpen(true)} />
+        <Text style={[sharedStyles.label, { color: theme.text }]}>Date du rêve</Text>
+        <AppButton label={formatDate(value)} icon="calendar-blank-outline" onPress={() => setOpen(true)} />
       </View>
       {open && (
         <DateTimePicker

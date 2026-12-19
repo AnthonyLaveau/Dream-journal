@@ -59,7 +59,7 @@ export function JournalView({
             disabled={!hasActiveFilters}
             aria-label="Réinitialiser recherche et filtres"
             title="Réinitialiser"
-            className={`skia-btn-glass inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/70 dark:border-dark-outline-variant/60 backdrop-blur-md transition-all duration-150 ${
+            className={`journal-btn-glass inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/70 dark:border-dark-outline-variant/60 backdrop-blur-md transition-all duration-150 ${
               hasActiveFilters
                 ? 'text-light-on-surface dark:text-dark-on-surface active:scale-95 cursor-pointer'
                 : 'text-light-on-surface-variant/50 dark:text-dark-on-surface-variant/40 cursor-default'
@@ -74,7 +74,7 @@ export function JournalView({
             type="button"
             onClick={onOpenFilterDrawer}
             aria-haspopup="dialog"
-            className="skia-btn-glass inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-light-on-surface dark:text-dark-on-surface border border-white/70 dark:border-dark-outline-variant/60 backdrop-blur-md transition-transform duration-150 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
+            className="journal-btn-glass inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-light-on-surface dark:text-dark-on-surface border border-white/70 dark:border-dark-outline-variant/60 backdrop-blur-md transition-transform duration-150 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
               tune
@@ -221,7 +221,7 @@ export function JournalView({
               <button
                 type="button"
                 onClick={onCreateNew}
-                className="skia-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-label text-[14px] font-bold cursor-pointer"
+                className="journal-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-label text-[14px] font-bold cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   add_circle
@@ -232,7 +232,7 @@ export function JournalView({
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="skia-btn-glass inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/70 dark:border-dark-outline-variant/60 text-light-on-surface dark:text-dark-on-surface font-label text-[14px] font-bold cursor-pointer"
+                className="journal-btn-glass inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/70 dark:border-dark-outline-variant/60 text-light-on-surface dark:text-dark-on-surface font-label text-[14px] font-bold cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   restart_alt
